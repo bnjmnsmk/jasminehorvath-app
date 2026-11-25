@@ -1,0 +1,62 @@
+@font-face {
+  font-family: "CenturyGothic";
+  src: url(../assets/fonts/CenturyGothic/centurygothic.ttf);
+}
+.Contact{
+    height: 100dvh;
+    --fontSize: .9vw;
+    --letterSpacing: .15vw;
+    --fontColor: white;
+    --fontColor_OnHover: rgb(139, 139, 139);
+    --fontFamily: "CenturyGothic";
+
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    grid-template-columns: 1fr 2fr 1fr;
+    font-size: var(--fontSize);
+    background: url(../assets/pictures/backgroundMedia/contact_big.jpg);
+    background-size: cover ;
+    background-position: 68% 10%;
+    color: var(--fontColor);
+    font-family: var(--fontFamily);
+    letter-spacing: var(--letterSpacing);
+}
+#Links{
+    grid-row: 2;
+    grid-column: 2;
+    display: flex;
+    gap: 2rem;
+    justify-self:center;
+    align-self: center;
+    transform: translateX(8rem);
+}
+a{
+    text-decoration: none;
+    color: var(--fontColor);
+    grid-row: 2;
+    grid-column: 2; 
+    height: fit-content;
+    justify-self:center;
+    align-self: center;
+}
+a:hover{
+    color: var(--fontColor_OnHover);
+}
+#email{
+    grid-row: 2;
+    grid-column: 1;
+    justify-self:center;
+    align-self: center;
+}
+#location{
+    grid-row: 2;
+    grid-column: 3;
+    justify-self:center;
+    align-self: center;
+}
+#collab{
+    grid-row: 3;
+    grid-column: 2;
+    justify-self:center;
+    align-self: center;
+}
