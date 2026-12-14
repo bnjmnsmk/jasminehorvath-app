@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LiquidGlass from "./LiquidGlass";
 import "./Sidebar.css"
@@ -15,6 +15,10 @@ const LINKS: { label: string; section?: string; to?: string }[] = [
     { label: "Contact", section: "Contact" },
 ];
 
+// How long the sidebar has to be on screen, without being hovered, before
+// the falling star points it out.
+const STAR_DELAY_MS = 5000;
+
 function scrollToSection(name: string){
     document.querySelector(`[data-section="${name}"]`)?.scrollIntoView({ behavior: "smooth" });
 }
@@ -27,6 +31,15 @@ function scrollToSection(name: string){
  */
 function Sidebar(){
     const [current, setCurrent] = useState<string | null>(null);
+    const [starFalling, setStarFalling] = useState(false);
+    // The falling-star intro plays at most once per page load. Nothing is
+    // stored, so every refresh can play it again.
+    const starStarted = useRef(false);
+    // The star is there to show that the sidebar can be hovered. If it has
+    // been hovered before the star starts, it never starts; if it's hovered
+    // during the star, the run in progress finishes but no further run starts.
+    const sidebarHovered = useRef(false);
+    const sidebarVisible = current !== null;
 
     useEffect(() => {
         const sections = document.querySelectorAll<HTMLElement>("[data-section]");
@@ -40,15 +53,33 @@ function Sidebar(){
                 else visible.delete(el);
             });
             const [active] = visible;
-            setCurrent(active?.dataset.section ?? null);
+            const section = active?.dataset.section ?? null;
+            setCurrent(section);
         }, { rootMargin: "-50% 0px -50% 0px" });
 
         sections.forEach((section) => observer.observe(section));
         return () => observer.disconnect();
     }, []);
 
+    // Once the sidebar has been on screen for STAR_DELAY_MS without being
+    // hovered, let the star fall. Hiding it again (scrolling back to the
+    // landing page) restarts the wait.
+    useEffect(() => {
+        if (!sidebarVisible || starStarted.current || sidebarHovered.current) return;
+
+        const timer = setTimeout(() => {
+            if (sidebarHovered.current) return;
+            starStarted.current = true;
+            setStarFalling(true);
+        }, STAR_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [sidebarVisible]);
+
     return(
-        <aside className={`sidebar${current ? " visible" : ""}`}>
+        <aside
+            className={`sidebar${current ? " visible" : ""}`}
+            onMouseEnter={() => { sidebarHovered.current = true; }}
+        >
             <LiquidGlass className="sidebarInner">
                 <span key={current} className="sidebarLabel">{current}</span>
                 <nav className="sidebarLinks">
@@ -59,6 +90,19 @@ function Sidebar(){
                     )}
                 </nav>
             </LiquidGlass>
+            {/* Outside the glass box, which clips its contents, so the star
+                can run along the outer side of the sidebar's border. */}
+            {starFalling &&
+                <div className="sidebarStarTrack" aria-hidden="true">
+                    <span
+                        className="sidebarStar"
+                        // A run ends after its fall and the pause that follows,
+                        // with the star already off screen: a clean place to stop.
+                        onAnimationIteration={() => { if (sidebarHovered.current) setStarFalling(false); }}
+                        onAnimationEnd={() => setStarFalling(false)}
+                    />
+                </div>
+            }
         </aside>
     );
 }
