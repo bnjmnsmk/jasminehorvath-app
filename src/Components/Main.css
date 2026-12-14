@@ -1,0 +1,28 @@
+.quote{
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+.quote video{
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  z-index: -1;
+}
+.quote .desktopVideo{
+  display: block;
+}
+.quote .mobileVideo{
+  display: none;
+}
+
+@media screen and (max-width: 768px){
+  .quote .desktopVideo{
+    display: none;
+  }
+  .quote .mobileVideo{
+    display: block;
+  }
+}
