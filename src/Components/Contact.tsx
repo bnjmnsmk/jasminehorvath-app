@@ -1,9 +1,13 @@
 import { Link } from "react-router-dom";
+import { useInView } from "../hooks/useInView";
 import "./Contact.css"
 
 function Contact(){
+    // The background photo is only applied (and downloaded) once the section is near the screen.
+    const [ref, inView] = useInView<HTMLElement>();
+
     return(
-        <section className="Contact" data-section="Contact">
+        <section ref={ref} className={`Contact${inView ? " bgLoaded" : ""}`} data-section="Contact">
             <p id="email">contact@jasminehorvath.com</p>
             <nav id="Links">
                 <Link to={"https://www.instagram.com/jasmine.hrvth"}>Instagram</Link>

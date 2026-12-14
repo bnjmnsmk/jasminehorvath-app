@@ -1,0 +1,7 @@
+.lazyVideo{
+  opacity: 0;
+  transition: opacity .8s ease;
+}
+.lazyVideo.loaded{
+  opacity: 1;
+}

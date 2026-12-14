@@ -14,12 +14,17 @@
     grid-template-rows: repeat(3, 1fr);
     grid-template-columns: 1fr 2fr 1fr;
     font-size: var(--fontSize);
-    background: url(../assets/pictures/backgroundMedia/contact_big.jpg);
+    /* Dark fallback until the photo loads, so the white text stays readable. */
+    background-color: #111;
     background-size: cover ;
     background-position: 68% 10%;
     color: var(--fontColor);
     font-family: var(--fontFamily);
     letter-spacing: var(--letterSpacing);
+}
+/* Added by Contact.tsx once the section is near the screen (lazy loading). */
+.Contact.bgLoaded{
+    background-image: url(../assets/pictures/backgroundMedia/contact_big.jpg);
 }
 #Links{
     grid-row: 2;

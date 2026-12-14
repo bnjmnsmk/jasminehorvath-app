@@ -1,16 +1,13 @@
 import "./LandingPage.css"
+import LazyVideo from "./LazyVideo"
 import desktopVideo from "../assets/pictures/backgroundMedia/landing_website_1_desktop.mp4"
 import mobileVideo from "../assets/pictures/backgroundMedia/landing_website_1_phone.mp4"
 
 function LandingPage(){
     return(
         <section className="landingPage">
-            <video className="desktopVideo" autoPlay muted loop playsInline preload="auto">
-                <source src={desktopVideo} type="video/mp4"/>
-            </video>
-            <video className="mobileVideo" autoPlay muted loop playsInline preload="auto">
-                <source src={mobileVideo} type="video/mp4"/>
-            </video>
+            <LazyVideo className="desktopVideo" src={desktopVideo}/>
+            <LazyVideo className="mobileVideo" src={mobileVideo}/>
 
             <div className="name">
                 <h1 className="firstname">Jasmine</h1>
