@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { observersOf, setIntersecting } from "../test/intersectionObserver";
-import { useInView } from "./useInView";
+import { observersOf, setIntersecting } from "../intersectionObserver";
+import { useInView } from "../../hooks/useInView";
 
 function Probe({ rootMargin }: { rootMargin?: string }){
     const [ref, inView] = useInView<HTMLDivElement>(rootMargin);

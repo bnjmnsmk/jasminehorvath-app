@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import GlassFilter from "./GlassFilter";
-import LiquidGlass from "./LiquidGlass";
+import GlassFilter from "../../Components/GlassFilter";
+import LiquidGlass from "../../Components/LiquidGlass";
 
 describe("GlassFilter", () => {
     it("defines the #glass-distortion filter that LiquidGlass.css points to", () => {

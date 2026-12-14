@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { setIntersecting } from "../test/intersectionObserver";
-import Home from "./Home";
+import { setIntersecting } from "../intersectionObserver";
+import Home from "../../Pages/Home";
 
 function renderHome(){
     const { container } = render(<MemoryRouter><Home/></MemoryRouter>);

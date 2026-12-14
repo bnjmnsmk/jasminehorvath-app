@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { setIntersecting } from "../test/intersectionObserver";
-import LazyVideo from "./LazyVideo";
+import { setIntersecting } from "../intersectionObserver";
+import LazyVideo from "../../Components/LazyVideo";
 
 function renderVideo(){
     const { container } = render(<LazyVideo src="/media/background.mp4" className="desktopVideo"/>);

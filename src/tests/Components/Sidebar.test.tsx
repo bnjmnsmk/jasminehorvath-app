@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { setIntersecting } from "../test/intersectionObserver";
-import Sidebar from "./Sidebar";
+import { setIntersecting } from "../intersectionObserver";
+import Sidebar from "../../Components/Sidebar";
 
 // A page like Home: a landing section without data-section, then two that opt in.
 function renderPage(){

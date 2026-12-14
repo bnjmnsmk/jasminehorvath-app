@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { setIntersecting } from "../test/intersectionObserver";
-import Contact from "./Contact";
+import { setIntersecting } from "../intersectionObserver";
+import Contact from "../../Components/Contact";
 
 function renderContact(){
     const { container } = render(<MemoryRouter><Contact/></MemoryRouter>);
