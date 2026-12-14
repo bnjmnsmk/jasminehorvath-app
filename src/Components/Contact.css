@@ -60,3 +60,40 @@ a:hover{
     justify-self:center;
     align-self: center;
 }
+
+/* Phone layout, from the Cloudflare contact.css.
+   Sizes converted at a 375px wide phone (1vw = 3.75px). */
+@media screen and (max-width: 768px){
+    .Contact{
+        --fontSize: 3.41vw;
+        --letterSpacing: .27vw;
+
+        grid-template-rows: repeat(4, 1fr);
+        grid-template-columns: 1fr;
+    }
+    .Contact p{
+        margin: 0;
+        text-align: center;
+    }
+    #collab{
+        grid-row: 1;
+        grid-column: 1;
+        transform: translateY(18.67vw);
+    }
+    #email{
+        grid-row: 2;
+        grid-column: 1;
+    }
+    #Links{
+        grid-row: 3;
+        grid-column: 1;
+        flex-direction: column;
+        gap: 13.33vw;
+        text-align: center;
+        transform: translateX(0);
+    }
+    #location{
+        grid-row: 4;
+        grid-column: 1;
+    }
+}
