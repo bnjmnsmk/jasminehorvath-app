@@ -1,0 +1,4 @@
+/* The sidebar is positioned against this, so it is as tall as all sections together. */
+.homePage{
+  position: relative;
+}

@@ -3,7 +3,7 @@ import "./Contact.css"
 
 function Contact(){
     return(
-        <section className="Contact">
+        <section className="Contact" data-section="Contact">
             <p id="email">contact@jasminehorvath.com</p>
             <nav id="Links">
                 <Link to={"https://www.instagram.com/jasmine.hrvth"}>Instagram</Link>

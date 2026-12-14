@@ -1,0 +1,41 @@
+/* Glass styles from the Cloudflare liquidGlass.css.
+   :where() keeps these at zero specificity, so the element using
+   LiquidGlass can override them (e.g. position: sticky). */
+:where(.liquidGlass){
+  position: relative;
+}
+
+.glassLayer{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glassEffect{
+  z-index: 0;
+  backdrop-filter: blur(2px);
+  filter: url(#glass-distortion);
+  overflow: hidden;
+  contain: paint;
+  clip-path: inset(0);
+}
+
+.glassTint{
+  z-index: 1;
+  background: #ffffff;
+  opacity: .2;
+}
+
+.glassShine{
+  z-index: 2;
+  overflow: hidden;
+  box-shadow:
+    inset 2px 2px 1px 0 #ffffff80,
+    inset -1px -1px 1px 1px #ffffff80;
+}
+
+/* Content sits above the glass layers. */
+:where(.liquidGlass > :not(.glassLayer)){
+  position: relative;
+  z-index: 3;
+}

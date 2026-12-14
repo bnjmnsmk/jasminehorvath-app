@@ -4,7 +4,7 @@ import mobileVideo from "../assets/pictures/backgroundMedia/landing_website_2_ph
 
 function Main(){
     return(
-        <section className="quote">
+        <section className="quote" data-section="Main">
             <video className="desktopVideo" autoPlay muted loop playsInline>
                 <source src={desktopVideo} type="video/mp4"/>
             </video>
