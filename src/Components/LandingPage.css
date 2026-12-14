@@ -1,0 +1,145 @@
+@font-face {
+  font-family: "CenturyGothic";
+  src: url(../assets/fonts/CenturyGothic/centurygothic.ttf);
+}
+@font-face {
+  font-family: "Fancy init";
+  src: url(../assets/fonts/SloopScriptTwoRegular/SloopScriptTwoRegular.ttf);
+}
+
+/* Sizes are in vw, converted from the Cloudflare px/rem values
+   at a 1920px wide screen (1vw = 19.2px). */
+.landingPage{
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: "CenturyGothic";
+  letter-spacing: .15vw;
+}
+.landingPage video{
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 75%;
+  z-index: -1;
+}
+.landingPage .desktopVideo{
+  display: block;
+}
+.landingPage .mobileVideo{
+  display: none;
+}
+
+.landingPage .name{
+  margin-top: 18.23vw;
+}
+.landingPage .name h1{
+  font-family: "Fancy init";
+  margin: 0;
+  font-size: 8.33vw;
+  font-weight: 200;
+  padding-left: 7.29vw;
+}
+.landingPage .name .lastname{
+  padding-left: 12.5vw;
+}
+
+.landingPage .other{
+  margin-bottom: 1.56vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.56vw;
+}
+.landingPage .subTexts{
+  font-size: 1vw;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4.17vw;
+}
+
+.landingPage .arrows{
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  text-align: center;
+  font-size: 1.67vw;
+  padding-bottom: .78vw;
+}
+.landingPage .arrows span{
+  font-size: 2.08vw;
+  line-height: .94vw;
+  transform: scaleX(2);
+  animation: fadeWave 1.5s infinite;
+}
+.landingPage .arrows span:nth-child(1){
+  animation-delay: 0s;
+}
+.landingPage .arrows span:nth-child(2){
+  animation-delay: 0.3s;
+}
+.landingPage .arrows span:nth-child(3){
+  animation-delay: 0.6s;
+}
+
+@keyframes fadeWave {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Mobile sizes converted at a 375px wide phone (1vw = 3.75px). */
+@media screen and (max-width: 768px){
+  .landingPage{
+    letter-spacing: .8vw;
+  }
+  .landingPage video{
+    object-position: center center;
+  }
+  .landingPage .desktopVideo{
+    display: none;
+  }
+  .landingPage .mobileVideo{
+    display: block;
+  }
+  .landingPage .name{
+    margin-top: 66.67vw;
+  }
+  .landingPage .name h1{
+    font-size: 17.07vw;
+    padding-left: 0;
+  }
+  .landingPage .name .firstname{
+    padding-left: 10.67vw;
+  }
+  .landingPage .name .lastname{
+    padding-left: 21.33vw;
+  }
+  .landingPage .other{
+    margin-bottom: 10dvh;
+    align-items: center;
+    gap: 8vw;
+    transform: scale(.7);
+  }
+  .landingPage .subTexts{
+    font-size: 5.12vw;
+    flex-direction: column;
+    gap: 8vw;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .landingPage .arrows{
+    font-size: 8.53vw;
+    padding-bottom: 4vw;
+  }
+  .landingPage .arrows span{
+    font-size: 10.67vw;
+    line-height: 4.8vw;
+  }
+}
