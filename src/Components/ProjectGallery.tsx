@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { isVideo } from "../archive";
+import { isVideo, videoStill } from "../archive";
 import "./CloseButton.css"
 
 const label = (src: string, i: number, total: number) => `${isVideo(src) ? "video" : "picture"} ${i + 1} of ${total}`;
@@ -10,12 +10,23 @@ function Media({ src, active, eager, onEnlarge, i, total }: {
 }){
     if (isVideo(src)){
         // Only the shown video loads anything; the others wait.
-        return <video src={src} controls controlsList="nodownload" playsInline preload={active ? "metadata" : "none"}/>;
+        return <video src={src} poster={videoStill(src, "poster")} controls controlsList="nodownload" playsInline preload={active ? "metadata" : "none"}/>;
     }
     const img = <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false}/>;
     return onEnlarge
         ? <button type="button" className="projectEnlarge" aria-label={`Enlarge ${label(src, i, total)}`} tabIndex={active ? 0 : -1} onClick={onEnlarge}>{img}</button>
         : img;
+}
+
+/**
+ * A video's thumbnail: its small still, which loads only when the strip
+ * comes near it. If the still is missing, the video's first frame instead.
+ */
+function VideoThumb({ src }: { src: string }){
+    const [noStill, setNoStill] = useState(false);
+    return noStill
+        ? <video src={src} preload="metadata" muted playsInline tabIndex={-1}/>
+        : <img src={videoStill(src, "thumb")} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setNoStill(true)}/>;
 }
 
 /** Swipe left or right (phones) in the enlarged view. */
@@ -237,7 +248,7 @@ function ProjectGallery({ files }: { files: string[] }){
                                 onClick={() => goTo(i)}
                             >
                                 {isVideo(src)
-                                    ? <video src={src} preload="metadata" muted playsInline tabIndex={-1}/>
+                                    ? <VideoThumb src={src}/>
                                     : <img src={src} alt="" loading="lazy" decoding="async" draggable={false}/>
                                 }
                             </button>

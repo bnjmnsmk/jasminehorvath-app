@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInView } from "../hooks/useInView";
+import { videoStill } from "../archive";
 import { media } from "../media";
 import LiquidGlass from "./LiquidGlass";
 import "./CloseButton.css"
@@ -140,7 +141,7 @@ function ShowreelPopup({ src, onClose }: { src: string; onClose: () => void }){
     return(
         <div className="showreelPopup" role="dialog" aria-modal="true" aria-label="Showreel">
             <div className="showreelFrame">
-                <video src={src} controls preload="metadata" playsInline/>
+                <video src={src} poster={videoStill(src, "poster")} controls preload="metadata" playsInline/>
                 {/* Same close button as the design principles (CloseButton.css). */}
                 <button type="button" className="closeButton showreelX" aria-label="Close the showreel" onClick={onClose}/>
             </div>
