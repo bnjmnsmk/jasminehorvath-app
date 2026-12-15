@@ -1,7 +1,7 @@
 import { media } from "./media";
 
-// The project list comes from the existing backend Worker, as on the old site.
-export const ARCHIVE_API = "https://jasminehorvath-backend.bnjmnsmk.workers.dev/archive";
+// The project list, read from MongoDB by this app's own Worker (worker/archive.ts).
+export const ARCHIVE_API = "/api/archive";
 
 // The filters, in the order shown.
 export const TAGS = [
@@ -37,7 +37,21 @@ export type Project = {
     contributorSpecial?: string;
     toolsAndTechniques?: string[];
     pdfName?: string;
+    /** The stills of the project's videos, made by scripts/optimize-media.mjs. */
+    videoStills?: VideoStill[];
 };
+
+/** File names, like fileNames: in the project's folder. */
+export type VideoStill = {
+    video: string;
+    /** 320px wide, for the thumbnail strip. */
+    thumb?: string;
+    /** Fits 1280x1280, shown while the video loads. */
+    poster?: string;
+};
+
+/** A file of the project page's gallery, with its stills if it is a video. */
+export type GalleryFile = { src: string; thumb?: string; poster?: string };
 
 let projectsPromise: Promise<Project[]> | null = null;
 
@@ -76,10 +90,14 @@ export const projectFile = (project: Project, file: string) =>
 
 export const isVideo = (file: string) => /\.(mp4|mov|webm)$/i.test(file);
 
-/**
- * A still of a video, made by scripts/optimize-media.mjs next to it in R2:
- * "thumb" is 320px wide (thumbnail strip), "poster" fits 1280x1280 (shown while
- * the video loads). foo_1.mp4 -> foo_1_thumb.webp / foo_1_poster.webp.
- */
-export const videoStill = (src: string, size: "thumb" | "poster") =>
-    src.replace(/\.(mp4|mov|webm)$/i, `_${size}.webp`);
+/** The project's files as the gallery shows them, each video with its stills. */
+export function galleryFiles(project: Project): GalleryFile[]{
+    return project.fileNames.map((file) => {
+        const still = project.videoStills?.find((s) => s.video === file);
+        return {
+            src: projectFile(project, file),
+            thumb: still?.thumb ? projectFile(project, still.thumb) : undefined,
+            poster: still?.poster ? projectFile(project, still.poster) : undefined,
+        };
+    });
+}

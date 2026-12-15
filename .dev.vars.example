@@ -1,0 +1,3 @@
+# Copy to .dev.vars (git ignores it) and fill in, for `npm run dev`.
+# In production this is a Worker secret: npx wrangler secret put MONGODB_URI
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/

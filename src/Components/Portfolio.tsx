@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInView } from "../hooks/useInView";
-import { videoStill } from "../archive";
 import { media } from "../media";
 import LiquidGlass from "./LiquidGlass";
 import "./CloseButton.css"
@@ -59,6 +58,7 @@ const PROJECTS: Project[] = [
 const SHOWREEL = {
     cover: "archive/showreel/showreel_cover2.png",
     video: "archive/showreel/SHOWREEL_2026.mp4",
+    poster: "archive/showreel/SHOWREEL_2026_poster.webp",
 };
 
 const projectLink = (slug: string) =>
@@ -125,13 +125,13 @@ function Portfolio(){
                 </div>
             </LiquidGlass>
 
-            {showreelOpen && <ShowreelPopup src={media(SHOWREEL.video)} onClose={() => setShowreelOpen(false)}/>}
+            {showreelOpen && <ShowreelPopup src={media(SHOWREEL.video)} poster={media(SHOWREEL.poster)} onClose={() => setShowreelOpen(false)}/>}
         </section>
     );
 }
 
 /** Full-screen showreel player. Closing it unmounts the video, which stops it. */
-function ShowreelPopup({ src, onClose }: { src: string; onClose: () => void }){
+function ShowreelPopup({ src, poster, onClose }: { src: string; poster: string; onClose: () => void }){
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
         window.addEventListener("keydown", onKey);
@@ -141,7 +141,7 @@ function ShowreelPopup({ src, onClose }: { src: string; onClose: () => void }){
     return(
         <div className="showreelPopup" role="dialog" aria-modal="true" aria-label="Showreel">
             <div className="showreelFrame">
-                <video src={src} poster={videoStill(src, "poster")} controls preload="metadata" playsInline/>
+                <video src={src} poster={poster} controls preload="metadata" playsInline/>
                 {/* Same close button as the design principles (CloseButton.css). */}
                 <button type="button" className="closeButton showreelX" aria-label="Close the showreel" onClick={onClose}/>
             </div>

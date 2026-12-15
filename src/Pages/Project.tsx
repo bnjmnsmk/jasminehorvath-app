@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { getProjects, projectFile, type Project as ProjectData } from "../archive";
+import { galleryFiles, getProjects, projectFile, type Project as ProjectData } from "../archive";
 import Contact from "../Components/Contact";
 import ProjectGallery from "../Components/ProjectGallery";
 import RichText from "../Components/RichText";
@@ -53,7 +53,7 @@ function Project(){
         document.title = project ? `${project.title} - Jasmine Horváth` : "Jasmine Horváth";
     }, [project]);
 
-    const files = project ? project.fileNames.map((f) => projectFile(project, f)) : [];
+    const files = project ? galleryFiles(project) : [];
     const contributors = project?.contributor?.length
         ? `Contributors: ${project.contributor.join(", ")}`
         : project?.contributorSpecial;

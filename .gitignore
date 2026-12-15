@@ -34,3 +34,6 @@ dist-ssr
 # Archive media
 
 /src/archive
+# Local Claude setup: MongoDB connection for Claude (.mcp.json) and dev server settings
+.mcp.json
+.claude/launch.json

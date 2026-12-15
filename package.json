@@ -11,11 +11,13 @@
     "test:watch": "vitest",
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types",
+    "cf-typegen": "wrangler types --env-file .dev.vars.example",
     "media:seed-local": "node scripts/seed-local-media.mjs",
     "media:optimize": "node scripts/optimize-media.mjs"
   },
   "dependencies": {
+    "mongodb": "^7.10.0",
+    "punycode": "^2.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.6"

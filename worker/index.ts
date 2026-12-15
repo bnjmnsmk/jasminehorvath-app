@@ -1,6 +1,7 @@
-// Serves /media/<key> from the R2 bucket (with Range support so videos can
-// seek), ported from the Cloudflare site's worker. Only /media/* reaches the
-// Worker first (see run_worker_first in wrangler.jsonc); everything else is
+// Serves /api/archive (the project list from MongoDB, see archive.ts) and
+// /media/<key> from the R2 bucket (with Range support so videos can
+// seek), ported from the Cloudflare site's worker. Only /api/* and /media/*
+// reach the Worker first (see run_worker_first in wrangler.jsonc); everything else is
 // the built app.
 //
 // Guarded so bots and spam can't run up the R2 bill (each R2 read is billed):
@@ -11,6 +12,8 @@
 //    read R2 again; missing files are remembered too, so asking for the same
 //    missing file over and over doesn't either.
 
+import { serveArchive } from "./archive.ts";
+import { loadProjects } from "./db.ts";
 import { contentType, isHotlinked, mediaKey, parseRange } from "./media.ts";
 
 // How long browsers keep a file, and how long Cloudflare's edge keeps it.
@@ -25,10 +28,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    if (url.pathname.startsWith("/api/")) {
-      return Response.json({
-        name: "Cloudflare",
-      });
+    if (url.pathname === "/api/archive") {
+      return serveArchive(request, url, ctx, caches.default, () => loadProjects(env));
     }
     if (url.pathname.startsWith("/media/")) {
       return serveMedia(request, env, ctx, url);

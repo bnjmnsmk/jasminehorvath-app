@@ -7,12 +7,14 @@
 	"name": "jasminehorvath-app",
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-11-18",
+	// The MongoDB driver (worker/db.ts) needs Node's built-in modules.
+	"compatibility_flags": ["nodejs_compat"],
 	"assets": {
 		"not_found_handling": "single-page-application",
 		"directory": "./dist",
-		// Only /media/* goes to the Worker first; everything else is served
-		// from the built assets (with the SPA fallback) directly.
-		"run_worker_first": ["/media/*"]
+		// Only /api/* and /media/* go to the Worker first; everything else is
+		// served from the built assets (with the SPA fallback) directly.
+		"run_worker_first": ["/api/*", "/media/*"]
 	},
 	// Large media (archive videos, the showreel, cover images) lives in R2, as
 	// on the Cloudflare site, because static assets are capped at 25 MiB per
@@ -54,6 +56,8 @@
 	 * https://developers.cloudflare.com/workers/configuration/secrets/
 	 */
 	// "vars": {  "MY_VARIABLE": "production_value" }
+	// Secret, not set here: MONGODB_URI, the database connection string
+	// (npx wrangler secret put MONGODB_URI; locally in .dev.vars).
 	/**
 	 * Service Bindings (communicate between multiple Workers)
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings

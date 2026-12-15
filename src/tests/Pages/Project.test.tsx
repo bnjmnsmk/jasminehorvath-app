@@ -18,6 +18,7 @@ const BABEL: ProjectData = {
     contributorSpecial: "",
     toolsAndTechniques: ["Blender", "Resin"],
     pdfName: "babel_5.pdf",
+    videoStills: [{ video: "babel_2.mp4", thumb: "babel_2_thumb.webp", poster: "babel_2_poster.webp" }],
 };
 const VM: ProjectData = {
     title: "Visual Merchandising - Nike",
@@ -150,7 +151,7 @@ describe("Project page", () => {
         expect(counter()).toBe("1 / 3");
     });
 
-    it("shows a video's small still as its thumbnail, and its poster while it loads", async () => {
+    it("shows a video's small still as its thumbnail, and its poster while it loads (from videoStills)", async () => {
         await renderProject(titleQuery("Bábél"));
         const thumb = screen.getByRole("button", { name: "Show video 2 of 3" });
 
@@ -169,6 +170,18 @@ describe("Project page", () => {
 
         expect(thumb.querySelector("img")).toBeNull();
         expect(thumb.querySelector("video")).toHaveAttribute("src", "/media/archive/babel/babel_2.mp4");
+    });
+
+    it("uses the video itself when the database lists no still for it", async () => {
+        vi.restoreAllMocks();
+        resetProjects();
+        stubProjects(Promise.resolve({ ok: true, json: () => Promise.resolve([{ ...BABEL, videoStills: undefined }]) }));
+        await renderProject(titleQuery("Bábél"));
+        const thumb = screen.getByRole("button", { name: "Show video 2 of 3" });
+
+        expect(thumb.querySelector("img")).toBeNull();
+        expect(thumb.querySelector("video")).toHaveAttribute("src", "/media/archive/babel/babel_2.mp4");
+        expect(document.querySelectorAll(".projectSlide")[1].querySelector("video")).not.toHaveAttribute("poster");
     });
 
     it("loads only the shown video, and only the shown file and its neighbours right away", async () => {
