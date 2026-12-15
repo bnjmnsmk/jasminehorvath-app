@@ -43,11 +43,15 @@ So never commit to `master` directly. Use a branch per change; the owner merges 
 - **Routes** (`src/App.tsx`): `/` (Home: Landing, Main, Portfolio, About, Contact), `/archive`,
   `/prismModel`, `/project?title=<title>&from=Archive|Portfolio`. `ScrollToTop` opens every new page at
   the top (not on back/forward, not for `/#Section` links).
-- **Project data** comes from a separate backend Worker:
-  `https://jasminehorvath-backend.bnjmnsmk.workers.dev/archive` (`ARCHIVE_API` in `src/archive.ts`).
-  `getProjects()` caches it. Fields used: `title, subTitle, year, yearString, tags, importance,
+- **Project data** comes from this app's own Worker: `GET /api/archive` (`worker/archive.ts`,
+  `worker/db.ts`) reads MongoDB `Jasminhorvath.archive`, sorted by importance, and keeps the answer in
+  the edge cache for 5 minutes. The connection string is the secret `MONGODB_URI` (locally in
+  `.dev.vars`, see `.dev.vars.example`). The old `jasminehorvath-backend` Worker and `TestDB.testData`
+  are no longer used by this app. In the app, `getProjects()` (`ARCHIVE_API` in `src/archive.ts`)
+  caches it. Fields used: `title, subTitle, year, yearString, tags, importance,
   folderName, fileNames, coverPicture, description, contributor, contributorSpecial,
-  toolsAndTechniques, pdfName, showreel`. The text fields contain only `<br>` and `<span class="bold">`;
+  toolsAndTechniques, pdfName, showreel, videoStills` (`[{video, thumb, poster}]`, file names in the
+  project's folder; the gallery uses the video itself when a video has no entry). The text fields contain only `<br>` and `<span class="bold">`;
   render them with `src/Components/RichText.tsx`, **never** with `dangerouslySetInnerHTML`.
 - **Media**: large files live in the R2 bucket `jasminehorvath-media` (binding `MEDIA`), served at
   `/media/<key>` by `worker/index.ts`. Keys mirror the raw folder: `archive/<folder>/<file>`. In code,

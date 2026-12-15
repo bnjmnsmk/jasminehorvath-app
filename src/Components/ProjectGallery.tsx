@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { isVideo, videoStill } from "../archive";
+import { isVideo, type GalleryFile } from "../archive";
 import "./CloseButton.css"
 
 const label = (src: string, i: number, total: number) => `${isVideo(src) ? "video" : "picture"} ${i + 1} of ${total}`;
 
 /** One file, as a slide in the large view or in the enlarged view. */
-function Media({ src, active, eager, onEnlarge, i, total }: {
-    src: string; active: boolean; eager: boolean; i: number; total: number; onEnlarge?: () => void;
+function Media({ file: { src, poster }, active, eager, onEnlarge, i, total }: {
+    file: GalleryFile; active: boolean; eager: boolean; i: number; total: number; onEnlarge?: () => void;
 }){
     if (isVideo(src)){
         // Only the shown video loads anything; the others wait.
-        return <video src={src} poster={videoStill(src, "poster")} controls controlsList="nodownload" playsInline preload={active ? "metadata" : "none"}/>;
+        return <video src={src} poster={poster} controls controlsList="nodownload" playsInline preload={active ? "metadata" : "none"}/>;
     }
     const img = <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false}/>;
     return onEnlarge
@@ -19,14 +19,15 @@ function Media({ src, active, eager, onEnlarge, i, total }: {
 }
 
 /**
- * A video's thumbnail: its small still, which loads only when the strip
- * comes near it. If the still is missing, the video's first frame instead.
+ * A video's thumbnail: its small still (from the database's videoStills),
+ * which loads only when the strip comes near it. Without a still, or if it
+ * fails to load, the video's first frame instead.
  */
-function VideoThumb({ src }: { src: string }){
-    const [noStill, setNoStill] = useState(false);
+function VideoThumb({ file: { src, thumb } }: { file: GalleryFile }){
+    const [noStill, setNoStill] = useState(!thumb);
     return noStill
         ? <video src={src} preload="metadata" muted playsInline tabIndex={-1}/>
-        : <img src={videoStill(src, "thumb")} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setNoStill(true)}/>;
+        : <img src={thumb} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setNoStill(true)}/>;
 }
 
 /** Swipe left or right (phones) in the enlarged view. */
@@ -46,7 +47,7 @@ function useSwipe(onSwipe: (direction: 1 | -1) => void){
 /** The enlarged view: one file over the page, browsable, closed with the X,
     Escape or a click beside it. */
 function Lightbox({ files, index, goTo, onClose }: {
-    files: string[]; index: number; goTo: (i: number) => void; onClose: () => void;
+    files: GalleryFile[]; index: number; goTo: (i: number) => void; onClose: () => void;
 }){
     const step = useCallback((d: 1 | -1) => goTo(index + d), [goTo, index]);
     const swipe = useSwipe(step);
@@ -61,11 +62,11 @@ function Lightbox({ files, index, goTo, onClose }: {
         return () => window.removeEventListener("keydown", onKey);
     }, [onClose, step]);
 
-    const src = files[index];
+    const file = files[index];
     return(
         <div className="projectPopup" role="dialog" aria-modal="true" aria-label="Enlarged gallery" onClick={onClose} {...swipe}>
             <div className="projectPopupFrame" onClick={(e) => e.stopPropagation()}>
-                <Media key={src} src={src} active eager i={index} total={files.length}/>
+                <Media key={file.src} file={file} active eager i={index} total={files.length}/>
                 <button type="button" className="closeButton projectPopupX" aria-label="Close the enlarged view" onClick={onClose}/>
             </div>
             {files.length > 1 && <>
@@ -86,7 +87,7 @@ function Lightbox({ files, index, goTo, onClose }: {
  * stepped with its arrows or the arrow keys, and enlarged; and below it a
  * strip of thumbnails.
  */
-function ProjectGallery({ files }: { files: string[] }){
+function ProjectGallery({ files }: { files: GalleryFile[] }){
     const [index, setIndex] = useState(0);
     const [enlarged, setEnlarged] = useState(false);
     const track = useRef<HTMLDivElement>(null);
@@ -207,16 +208,16 @@ function ProjectGallery({ files }: { files: string[] }){
                         ref={track}
                         style={{ transform: `translateX(calc(${-index * 100}% + ${drag}px))` }}
                     >
-                    {files.map((src, i) =>
+                    {files.map((file, i) =>
                         <div
-                            key={src}
+                            key={file.src}
                             className={`projectSlide${i === index ? " active" : ""}`}
                             aria-roledescription="slide"
-                            aria-label={label(src, i, total)}
+                            aria-label={label(file.src, i, total)}
                             aria-hidden={i !== index}
                         >
                             {/* The shown file and its neighbours load right away. */}
-                            <Media src={src} active={i === index} eager={Math.abs(i - index) <= 1} i={i} total={total} onEnlarge={() => setEnlarged(true)}/>
+                            <Media file={file} active={i === index} eager={Math.abs(i - index) <= 1} i={i} total={total} onEnlarge={() => setEnlarged(true)}/>
                         </div>
                     )}
                     </div>
@@ -238,18 +239,18 @@ function ProjectGallery({ files }: { files: string[] }){
                         <span aria-hidden="true">&lt;</span>
                     </button>
                     <div className="projectThumbnails" ref={strip} onScroll={updateArrows}>
-                        {files.map((src, i) =>
+                        {files.map((file, i) =>
                             <button
-                                key={src}
+                                key={file.src}
                                 type="button"
                                 className={`projectThumbnail${i === index ? " active" : ""}`}
-                                aria-label={`Show ${label(src, i, total)}`}
+                                aria-label={`Show ${label(file.src, i, total)}`}
                                 aria-pressed={i === index}
                                 onClick={() => goTo(i)}
                             >
-                                {isVideo(src)
-                                    ? <VideoThumb src={src}/>
-                                    : <img src={src} alt="" loading="lazy" decoding="async" draggable={false}/>
+                                {isVideo(file.src)
+                                    ? <VideoThumb file={file}/>
+                                    : <img src={file.src} alt="" loading="lazy" decoding="async" draggable={false}/>
                                 }
                             </button>
                         )}
