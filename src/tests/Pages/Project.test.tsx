@@ -99,38 +99,97 @@ describe("Project page", () => {
         expect(document.querySelector(".projectContributors")!.innerHTML).toBe("Lead: Jasmine<br>Team: Nike");
         expect(screen.queryByText(/Tools & Techniques/)).toBeNull();
         expect(screen.queryByRole("link", { name: /PDF/ })).toBeNull();
-        // A single file: no thumbnail strip.
+        // A single file: no thumbnail strip, arrows or counter.
         expect(screen.queryByRole("button", { name: /Show picture/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+        expect(document.querySelector(".projectCounter")).toBeNull();
     });
+
+    // The slide in view (the others stay in the row, hidden from screen readers).
+    const shown = () => document.querySelector(".projectSlide.active")!;
+    const counter = () => document.querySelector(".projectActiveMedia .projectCounter")!.textContent;
 
     it("shows the first file large and switches with the thumbnails", async () => {
         await renderProject(titleQuery("Bábél"));
-        const active = () => document.querySelector(".projectActiveMedia")!;
 
-        expect(active().querySelector("img")).toHaveAttribute("src", "/media/archive/babel/babel_1_cover.png");
+        expect(shown().querySelector("img")).toHaveAttribute("src", "/media/archive/babel/babel_1_cover.png");
+        expect(counter()).toBe("1 / 3");
         expect(screen.getByRole("button", { name: "Show picture 1 of 3" })).toHaveAttribute("aria-pressed", "true");
 
         await userEvent.click(screen.getByRole("button", { name: "Show video 2 of 3" }));
-        expect(active().querySelector("video")).toHaveAttribute("src", "/media/archive/babel/babel_2.mp4");
-        expect(active().querySelector("video")).toHaveAttribute("controls");
+        expect(shown().querySelector("video")).toHaveAttribute("src", "/media/archive/babel/babel_2.mp4");
+        expect(shown().querySelector("video")).toHaveAttribute("controls");
+        expect(counter()).toBe("2 / 3");
         expect(screen.getByRole("button", { name: "Show video 2 of 3" })).toHaveAttribute("aria-pressed", "true");
     });
 
-    it("enlarges the picture, and closes it with the X, Escape or a click beside it", async () => {
+    it("steps through the files with its arrows, hiding them at the ends", async () => {
+        await renderProject(titleQuery("Bábél"));
+        const previous = screen.getByRole("button", { name: "Previous" });
+        const next = screen.getByRole("button", { name: "Next" });
+        expect(previous).toBeDisabled();
+
+        await userEvent.click(next);
+        await userEvent.click(next);
+
+        expect(counter()).toBe("3 / 3");
+        expect(shown().querySelector("img")).toHaveAttribute("src", "/media/archive/babel/babel_3.png");
+        expect(next).toBeDisabled();
+
+        await userEvent.click(previous);
+        expect(counter()).toBe("2 / 3");
+    });
+
+    it("steps with the arrow keys", async () => {
         await renderProject(titleQuery("Bábél"));
 
-        await userEvent.click(screen.getByRole("button", { name: "Enlarge the picture" }));
-        const dialog = screen.getByRole("dialog", { name: "Enlarged picture" });
-        expect(dialog.querySelector("img")).toHaveAttribute("src", "/media/archive/babel/babel_1_cover.png");
+        fireEvent.keyDown(window, { key: "ArrowRight" });
+        expect(counter()).toBe("2 / 3");
+        fireEvent.keyDown(window, { key: "ArrowLeft" });
+        fireEvent.keyDown(window, { key: "ArrowLeft" });
+        expect(counter()).toBe("1 / 3");
+    });
 
-        await userEvent.click(within(dialog).getByRole("button", { name: "Close the picture" }));
+    it("loads only the shown video, and only the shown file and its neighbours right away", async () => {
+        await renderProject(titleQuery("Bábél"));
+        const slides = [...document.querySelectorAll(".projectSlide")];
+
+        expect(slides[1].querySelector("video")).toHaveAttribute("preload", "none");
+        expect(slides[2].querySelector("img")).toHaveAttribute("loading", "lazy");
+
+        await userEvent.click(screen.getByRole("button", { name: "Next" }));
+
+        expect(slides[1].querySelector("video")).toHaveAttribute("preload", "metadata");
+        expect(slides[2].querySelector("img")).toHaveAttribute("loading", "eager");
+    });
+
+    it("enlarges the picture, browses there, and closes with the X, Escape or a click beside it", async () => {
+        await renderProject(titleQuery("Bábél"));
+        const enlarge = () => userEvent.click(screen.getByRole("button", { name: "Enlarge picture 1 of 3" }));
+
+        await enlarge();
+        const dialog = screen.getByRole("dialog", { name: "Enlarged gallery" });
+        expect(dialog.querySelector(".projectPopupFrame img")).toHaveAttribute("src", "/media/archive/babel/babel_1_cover.png");
+        expect(within(dialog).getByText("1 / 3")).toBeInTheDocument();
+
+        // Browsing there moves the gallery along too.
+        fireEvent.keyDown(window, { key: "ArrowRight" });
+        expect(dialog.querySelector(".projectPopupFrame video")).toHaveAttribute("src", "/media/archive/babel/babel_2.mp4");
+        await userEvent.click(within(dialog).getByRole("button", { name: "Next" }));
+        expect(dialog.querySelector(".projectPopupFrame img")).toHaveAttribute("src", "/media/archive/babel/babel_3.png");
+        expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+        await userEvent.click(within(dialog).getByRole("button", { name: "Close the enlarged view" }));
         expect(screen.queryByRole("dialog")).toBeNull();
+        expect(counter()).toBe("3 / 3");
 
-        await userEvent.click(screen.getByRole("button", { name: "Enlarge the picture" }));
+        await userEvent.click(screen.getByRole("button", { name: "Previous" }));
+        await userEvent.click(screen.getByRole("button", { name: "Previous" }));
+        await enlarge();
         fireEvent.keyDown(window, { key: "Escape" });
         expect(screen.queryByRole("dialog")).toBeNull();
 
-        await userEvent.click(screen.getByRole("button", { name: "Enlarge the picture" }));
+        await enlarge();
         await userEvent.click(screen.getByRole("dialog"));
         expect(screen.queryByRole("dialog")).toBeNull();
     });
