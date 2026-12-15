@@ -1,0 +1,127 @@
+@font-face {
+  font-family: "CenturyGothic";
+  src: url(../assets/fonts/CenturyGothic/centurygothic.ttf);
+}
+
+/* Sizes in vw, converted from the Cloudflare site at 1920px wide
+   (1vw = 19.2px); phones below at 375px wide (1vw = 3.75px). */
+
+/* The sidebar is positioned against this, so it spans the whole page. */
+.prismPage{
+  position: relative;
+}
+
+.Prism{
+  display: flex;
+  justify-content: center;
+  background-color: black;
+  font-family: "CenturyGothic";
+  letter-spacing: .16vw;
+  color: black;
+}
+
+/* The text column. Its background, the brains, stays still while the
+   text scrolls over it (fixed to the window, 130% of its height). */
+.prismText{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 41.67vw;
+  margin: 5.21vw 0;
+  background: url(../assets/pictures/prism/prism.webp) center / auto 130% no-repeat fixed;
+}
+
+.prismTitle{
+  align-self: flex-start;
+}
+.prismTitle h1{
+  margin: 0;
+  font-size: 5.83vw;
+}
+.prismTitle h2{
+  margin: 0;
+  font-size: .83vw;
+}
+
+.prismDescription{
+  width: 31.25vw;
+  padding: 3.65vw 0 5.21vw;
+  font-size: .83vw;
+  /* A little airier than the font's own spacing (about 1.2). */
+  line-height: 1.45;
+}
+.prismDescription p{
+  margin: 0 0 1.2em;
+  text-align: justify;
+}
+.prismDescription p:last-child{
+  margin-bottom: 0;
+}
+/* A study's name, right above what it says. */
+.prismDescription h3{
+  margin: 0;
+  font-size: inherit;
+}
+
+.prismHighlight{
+  background-color: #D1F09F;
+  color: inherit;
+}
+
+/* The study's reference. */
+.prismDescription .prismSource{
+  font-size: .58vw;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.prismSource a{
+  color: inherit;
+}
+
+/* Phones: no black; the brains sit behind the whole page, still, and the
+   text runs nearly full width. */
+@media screen and (max-width: 768px){
+  .Prism{
+    position: relative;
+    background: none;
+    letter-spacing: .8vw;
+  }
+  /* A fixed layer rather than background-attachment: fixed, which phone
+     browsers ignore. Old site: 1000px tall, 150px off to the left. */
+  .Prism::before{
+    content: "";
+    position: fixed;
+    top: 0;
+    left: -40vw;
+    z-index: -1;
+    width: 200vw;
+    height: 266.67vw;
+    background: url(../assets/pictures/prism/prism.webp) center / cover no-repeat;
+  }
+  .prismText{
+    width: 100%;
+    margin: 16vw 0 0;
+    background: none;
+  }
+  .prismTitle{
+    width: 100%;
+  }
+  .prismTitle h1{
+    font-size: 12.8vw;
+  }
+  .prismTitle h2{
+    padding-left: .8vw;
+    font-size: 2.13vw;
+    letter-spacing: .27vw;
+  }
+
+  .prismDescription{
+    width: 90%;
+    padding: 18.67vw 0 13.33vw;
+    font-size: 3.41vw;
+  }
+  .prismDescription .prismSource{
+    font-size: 2.56vw;
+    letter-spacing: .27vw;
+  }
+}

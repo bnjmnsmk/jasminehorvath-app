@@ -2,6 +2,7 @@ import {Routes, Route} from 'react-router-dom'
 import './App.css'
 import Home from './Pages/Home'
 import Archive from './Pages/Archive'
+import PrismModel from './Pages/PrismModel'
 import GlassFilter from './Components/GlassFilter'
 function App() {
   return(
@@ -10,6 +11,7 @@ function App() {
       <Routes>
         <Route path='/' element={<Home/>}/>
         <Route path='/archive' element={<Archive/>}/>
+        <Route path='/prismModel' element={<PrismModel/>}/>
       </Routes>
     </>
   );
