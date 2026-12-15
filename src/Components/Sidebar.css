@@ -103,30 +103,42 @@
   }
 }
 
+/* Section titles. Each sits in a track laid exactly alongside its section
+   (top and height set in Sidebar.tsx), the width of the closed sidebar. */
+.sidebarLabelTrack{
+  position: absolute;
+  left: 0;
+  width: 2.6vw;
+  pointer-events: none;
+}
+/* The title is centred in this box. It's one screen tall, or as tall as the
+   section if that's shorter, and sticks to the top of the screen within its
+   track:
+   - section up to one screen tall: the box fills the track and can't move,
+     so the title stays in the middle of the section and scrolls with it;
+   - taller section: the title stays in the middle of the screen while
+     scrolling through it, until the section's end pushes it up and away. */
+.sidebarLabelAnchor{
+  position: sticky;
+  top: 0;
+  height: min(100vh, 100%);
+  display: grid;
+  place-items: center;
+}
+
 .sidebarLabel{
-  grid-column: 1;
-  grid-row: 1;
   writing-mode: sideways-lr;
-  place-self: center;
   white-space: nowrap;
   font-size: 1.25vw;
   /* Between regular and bold: Century Gothic only comes in those two,
      so the regular letters get a thin outline in their own colour. */
   -webkit-text-stroke: .03vw currentColor;
   letter-spacing: 2.08vw;
-  animation: sidebarLabelIn .6s ease;
   transition: opacity .3s ease;
 }
-/* `animation: none` matters: the label is re-created when the section
-   changes, and its fade-in animation would otherwise override the
-   opacity and flash the new label while the sidebar is open. */
+/* Out of the way of the links while the sidebar is open. */
 .sidebar:hover .sidebarLabel{
   opacity: 0;
-  animation: none;
-}
-@keyframes sidebarLabelIn{
-  from { opacity: 0; }
-  to   { opacity: 1; }
 }
 
 /* Spans the whole sidebar so the links sit dead centre; the label is

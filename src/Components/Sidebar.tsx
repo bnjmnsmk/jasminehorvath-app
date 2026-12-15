@@ -23,14 +23,18 @@ function scrollToSection(name: string){
     document.querySelector(`[data-section="${name}"]`)?.scrollIntoView({ behavior: "smooth" });
 }
 
+// Where a section sits on the page, so its title can sit alongside it.
+type SectionSpan = { name: string; top: number; height: number };
+
 /**
  * Sidebar that runs alongside every section of the page.
- * Each section opts in with a `data-section="Name"` attribute; the sidebar
- * shows the name of the section crossing the middle of the screen, and hides
- * itself over anything without one (the landing page).
+ * Each section opts in with a `data-section="Name"` attribute and gets its
+ * own title in the sidebar, laid alongside that section. The sidebar hides
+ * itself while no such section is on screen (the landing page).
  */
 function Sidebar(){
     const [current, setCurrent] = useState<string | null>(null);
+    const [spans, setSpans] = useState<SectionSpan[]>([]);
     const [starFalling, setStarFalling] = useState(false);
     // The falling-star intro plays at most once per page load. Nothing is
     // stored, so every refresh can play it again.
@@ -61,6 +65,28 @@ function Sidebar(){
         return () => observer.disconnect();
     }, []);
 
+    // Measure where each section is on the page (relative to the page wrapper
+    // the sidebar is laid against), and again whenever anything changes size.
+    useEffect(() => {
+        const sections = [...document.querySelectorAll<HTMLElement>("[data-section]")];
+        const measure = () => setSpans(sections.map((section) => ({
+            name: section.dataset.section!,
+            top: section.offsetTop,
+            height: section.offsetHeight,
+        })));
+
+        // Fires once straight away, then on every size change of a section.
+        const resizeObserver = new ResizeObserver(measure);
+        sections.forEach((section) => resizeObserver.observe(section));
+        // Sections above may change height (e.g. the 100vh landing page) without
+        // these sections changing size, which moves them down the page.
+        window.addEventListener("resize", measure);
+        return () => {
+            resizeObserver.disconnect();
+            window.removeEventListener("resize", measure);
+        };
+    }, []);
+
     // Once the sidebar has been on screen for STAR_DELAY_MS without being
     // hovered, let the star fall. Hiding it again (scrolling back to the
     // landing page) restarts the wait.
@@ -81,7 +107,6 @@ function Sidebar(){
             onMouseEnter={() => { sidebarHovered.current = true; }}
         >
             <LiquidGlass className="sidebarInner">
-                <span key={current} className="sidebarLabel">{current}</span>
                 <nav className="sidebarLinks">
                     {LINKS.map(({ label, section, to }) =>
                         to
@@ -90,6 +115,17 @@ function Sidebar(){
                     )}
                 </nav>
             </LiquidGlass>
+            {/* One title per section, in a track exactly as tall as that
+                section. The title sticks to the middle of the screen, but only
+                within its own track, so it scrolls away with its section
+                (see Sidebar.css). */}
+            {spans.map(({ name, top, height }) =>
+                <div key={name} className="sidebarLabelTrack" style={{ top, height }}>
+                    <div className="sidebarLabelAnchor">
+                        <span className="sidebarLabel">{name}</span>
+                    </div>
+                </div>
+            )}
             {/* Outside the glass box, which clips its contents, so the star
                 can run along the outer side of the sidebar's border. */}
             {starFalling &&

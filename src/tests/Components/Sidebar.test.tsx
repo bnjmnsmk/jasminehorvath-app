@@ -17,7 +17,7 @@ function renderPage(){
     );
     return {
         sidebar: screen.getByRole("complementary"),
-        label: () => screen.getByRole("complementary").querySelector(".sidebarLabel")!,
+        labels: () => [...screen.getByRole("complementary").querySelectorAll<HTMLElement>(".sidebarLabel")],
         main: screen.getByTestId("main"),
         contact: screen.getByTestId("contact"),
     };
@@ -25,22 +25,47 @@ function renderPage(){
 
 describe("Sidebar", () => {
     it("is hidden while no section is on screen (the landing page)", () => {
-        const { sidebar, label } = renderPage();
+        const { sidebar } = renderPage();
 
         expect(sidebar).not.toHaveClass("visible");
-        expect(label()).toBeEmptyDOMElement();
     });
 
-    it("shows the name of the section the user is in", () => {
-        const { sidebar, label, main, contact } = renderPage();
+    it("shows once a section is on screen", () => {
+        const { sidebar, main, contact } = renderPage();
 
         setIntersecting(main, true);
         expect(sidebar).toHaveClass("visible");
-        expect(label()).toHaveTextContent("Main");
 
-        setIntersecting(main, false);
         setIntersecting(contact, true);
-        expect(label()).toHaveTextContent("Contact");
+        setIntersecting(main, false);
+        expect(sidebar).toHaveClass("visible");
+    });
+
+    it("has one title per section, in page order", () => {
+        const { labels } = renderPage();
+
+        expect(labels().map((el) => el.textContent)).toEqual(["Main", "Contact"]);
+    });
+
+    it("lays each title's track alongside its own section", () => {
+        const { sidebar, labels, main, contact } = renderPage();
+        // jsdom has no layout: give the sections a place on the page.
+        const place = (el: HTMLElement, top: number, height: number) => {
+            Object.defineProperty(el, "offsetTop", { configurable: true, value: top });
+            Object.defineProperty(el, "offsetHeight", { configurable: true, value: height });
+        };
+        place(main, 900, 900);
+        place(contact, 1800, 2400);
+
+        act(() => { window.dispatchEvent(new Event("resize")); });
+
+        const tracks = [...sidebar.querySelectorAll<HTMLElement>(".sidebarLabelTrack")];
+        expect(tracks.map((t) => [t.style.top, t.style.height])).toEqual([
+            ["900px", "900px"],
+            ["1800px", "2400px"],
+        ]);
+        expect(tracks[0]).toContainElement(labels()[0]);
+        expect(tracks[1]).toContainElement(labels()[1]);
     });
 
     it("hides again when scrolling back to the landing page", () => {
