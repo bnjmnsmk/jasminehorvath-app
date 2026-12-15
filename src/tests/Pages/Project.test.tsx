@@ -1,0 +1,171 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetProjects, type Project as ProjectData } from "../../archive";
+import Project from "../../Pages/Project";
+
+const BABEL: ProjectData = {
+    title: "Bábél",
+    year: 2025,
+    importance: 12,
+    tags: ["Installation", "Concept design"],
+    folderName: "babel",
+    fileNames: ["babel_1_cover.png", "babel_2.mp4", "babel_3.png"],
+    subTitle: "Interactive installation concept",
+    description: 'Bábél was developed.<br><span class="bold">Details:</span> more.',
+    contributor: ["Adrienn Kovács", "Réka Anna Gergely"],
+    contributorSpecial: "",
+    toolsAndTechniques: ["Blender", "Resin"],
+    pdfName: "babel_5.pdf",
+};
+const VM: ProjectData = {
+    title: "Visual Merchandising - Nike",
+    year: 2026,
+    yearString: "2022–2026",
+    importance: 5,
+    tags: ["Fashion"],
+    folderName: "vm",
+    fileNames: ["vm_cover.jpeg"],
+    contributor: [],
+    contributorSpecial: "Lead: Jasmine<br>Team: Nike",
+    toolsAndTechniques: [],
+};
+
+function stubProjects(response: Promise<Partial<Response>>){
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => response as Promise<Response>);
+}
+
+function Where(){
+    const { pathname, hash } = useLocation();
+    return <p data-testid="where">{pathname + hash}</p>;
+}
+
+async function renderProject(query: string, history: string[] = []){
+    render(
+        <MemoryRouter initialEntries={[...history, `/project?${query}`]} initialIndex={history.length}>
+            <Routes>
+                <Route path="/project" element={<Project/>}/>
+                <Route path="*" element={<Where/>}/>
+            </Routes>
+        </MemoryRouter>
+    );
+    await act(async () => {});
+}
+
+const titleQuery = (title: string, from = "Archive") => new URLSearchParams({ title, from }).toString();
+
+describe("Project page", () => {
+    beforeEach(() => {
+        resetProjects();
+        stubProjects(Promise.resolve({ ok: true, json: () => Promise.resolve([BABEL, VM]) }));
+    });
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it("shows the project named in the address", async () => {
+        await renderProject(titleQuery("Bábél"));
+
+        expect(screen.getByRole("heading", { level: 1, name: "Bábél" })).toBeInTheDocument();
+        expect(screen.getByText("2025", { selector: ".projectYear" })).toBeInTheDocument();
+        expect(screen.getByText("Interactive installation concept")).toBeInTheDocument();
+        expect(screen.getByText("Contributors: Adrienn Kovács, Réka Anna Gergely")).toBeInTheDocument();
+        expect(within(screen.getByRole("list", { name: "Tags" })).getAllByRole("listitem").map((li) => li.textContent))
+            .toEqual(["Installation", "Concept design"]);
+        expect(document.title).toBe("Bábél - Jasmine Horváth");
+    });
+
+    it("renders the description's line breaks and bold parts", async () => {
+        await renderProject(titleQuery("Bábél"));
+
+        const description = document.querySelector(".projectDescription.desktopOnly")!;
+        expect(description.innerHTML).toBe("Bábél was developed.<br><strong>Details:</strong> more.");
+    });
+
+    it("lists the tools and links the PDF from R2 in a new tab", async () => {
+        await renderProject(titleQuery("Bábél"));
+
+        expect(screen.getByText(/Tools & Techniques:/).closest("p")).toHaveTextContent("Tools & Techniques: Blender, Resin");
+        const pdf = screen.getByRole("link", { name: "Bábél - PDF" });
+        expect(pdf).toHaveAttribute("href", "/media/archive/babel/babel_5.pdf");
+        expect(pdf).toHaveAttribute("target", "_blank");
+    });
+
+    it("uses the year text and the free-form credits when set, and leaves out what's missing", async () => {
+        await renderProject(titleQuery("Visual Merchandising - Nike"));
+
+        expect(screen.getByText("2022–2026", { selector: ".projectYear" })).toBeInTheDocument();
+        expect(document.querySelector(".projectContributors")!.innerHTML).toBe("Lead: Jasmine<br>Team: Nike");
+        expect(screen.queryByText(/Tools & Techniques/)).toBeNull();
+        expect(screen.queryByRole("link", { name: /PDF/ })).toBeNull();
+        // A single file: no thumbnail strip.
+        expect(screen.queryByRole("button", { name: /Show picture/ })).toBeNull();
+    });
+
+    it("shows the first file large and switches with the thumbnails", async () => {
+        await renderProject(titleQuery("Bábél"));
+        const active = () => document.querySelector(".projectActiveMedia")!;
+
+        expect(active().querySelector("img")).toHaveAttribute("src", "/media/archive/babel/babel_1_cover.png");
+        expect(screen.getByRole("button", { name: "Show picture 1 of 3" })).toHaveAttribute("aria-pressed", "true");
+
+        await userEvent.click(screen.getByRole("button", { name: "Show video 2 of 3" }));
+        expect(active().querySelector("video")).toHaveAttribute("src", "/media/archive/babel/babel_2.mp4");
+        expect(active().querySelector("video")).toHaveAttribute("controls");
+        expect(screen.getByRole("button", { name: "Show video 2 of 3" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("enlarges the picture, and closes it with the X, Escape or a click beside it", async () => {
+        await renderProject(titleQuery("Bábél"));
+
+        await userEvent.click(screen.getByRole("button", { name: "Enlarge the picture" }));
+        const dialog = screen.getByRole("dialog", { name: "Enlarged picture" });
+        expect(dialog.querySelector("img")).toHaveAttribute("src", "/media/archive/babel/babel_1_cover.png");
+
+        await userEvent.click(within(dialog).getByRole("button", { name: "Close the picture" }));
+        expect(screen.queryByRole("dialog")).toBeNull();
+
+        await userEvent.click(screen.getByRole("button", { name: "Enlarge the picture" }));
+        fireEvent.keyDown(window, { key: "Escape" });
+        expect(screen.queryByRole("dialog")).toBeNull();
+
+        await userEvent.click(screen.getByRole("button", { name: "Enlarge the picture" }));
+        await userEvent.click(screen.getByRole("dialog"));
+        expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("titles the sidebar after where the visitor came from, without hijacking that link", async () => {
+        await renderProject(titleQuery("Bábél", "Portfolio"));
+
+        const section = document.querySelector("section.Project")!;
+        expect(section).toHaveAttribute("data-section", "Portfolio");
+        expect(screen.getAllByRole("link", { name: "<< Back to Portfolio" })[0]).toHaveAttribute("href", "/#Portfolio");
+
+        await userEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: "Portfolio" }));
+        expect(screen.getByTestId("where")).toHaveTextContent("/#Portfolio");
+    });
+
+    it("goes back in history when the visitor came from this site", async () => {
+        await renderProject(titleQuery("Bábél"), ["/archive"]);
+
+        await userEvent.click(screen.getAllByRole("link", { name: "<< Back to Archive" })[0]);
+
+        expect(screen.getByTestId("where")).toHaveTextContent("/archive");
+    });
+
+    it("says so when the project doesn't exist", async () => {
+        await renderProject(titleQuery("Nope"));
+
+        expect(screen.getByRole("heading", { level: 1, name: "Project not found" })).toBeInTheDocument();
+    });
+
+    it("says so when the projects can't be loaded", async () => {
+        stubProjects(Promise.resolve({ ok: false, status: 500 }));
+        vi.spyOn(console, "error").mockImplementation(() => {});
+
+        await renderProject(titleQuery("Bábél"));
+
+        expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load this project. Please refresh.");
+    });
+});

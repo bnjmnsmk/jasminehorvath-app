@@ -82,14 +82,14 @@ describe("Sidebar", () => {
 
         const names = [...screen.getByRole("navigation").children].map((el) => el.textContent);
 
-        expect(names).toEqual(["Main", "Portfolio", "Archive", "PRISM model", "About", "Contact"]);
+        expect(names).toEqual(["Main", "Portfolio", "Archive", "PRISMmodel", "About", "Contact"]);
     });
 
     it("links to the other pages", () => {
         renderPage();
 
         expect(screen.getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/archive");
-        expect(screen.getByRole("link", { name: "PRISM model" })).toHaveAttribute("href", "/prismModel");
+        expect(screen.getByRole("link", { name: "PRISMmodel" })).toHaveAttribute("href", "/prismModel");
     });
 
     describe("falling-star intro", () => {

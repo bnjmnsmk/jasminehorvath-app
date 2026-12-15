@@ -28,6 +28,15 @@ export type Project = {
     fileNames: string[];
     coverPicture?: string;
     showreel?: boolean;
+    /** Shown instead of the year when set (e.g. "2022–2026"). */
+    yearString?: string;
+    subTitle?: string;
+    description?: string;
+    contributor?: string[];
+    /** Free-form credits, used when `contributor` is empty. */
+    contributorSpecial?: string;
+    toolsAndTechniques?: string[];
+    pdfName?: string;
 };
 
 let projectsPromise: Promise<Project[]> | null = null;
@@ -60,3 +69,9 @@ export function coverUrl(project: Project){
 /** Link to a project's page, remembering where the visitor came from. */
 export const projectLink = (title: string, from: string) =>
     `/project?${new URLSearchParams({ title, from })}`;
+
+/** Where a project's own files are served from (R2). */
+export const projectFile = (project: Project, file: string) =>
+    media(`archive/${project.folderName}/${file}`);
+
+export const isVideo = (file: string) => /\.(mp4|mov|webm)$/i.test(file);
