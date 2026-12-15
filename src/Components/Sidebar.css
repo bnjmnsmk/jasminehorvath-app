@@ -28,7 +28,7 @@
 }
 /* Opening is slower than closing (the .5s above). */
 .sidebar.visible:hover{
-  width: 10vw;
+  width: 7.81vw; /* 150px at 1920 wide */
   transition: opacity .6s ease, width .9s ease;
 }
 
