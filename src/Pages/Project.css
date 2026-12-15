@@ -46,18 +46,90 @@
   color: rgb(89, 89, 89);
 }
 
+/* The large view: a row of slides that slides to the chosen file, and
+   follows a finger on phones; arrows and a counter on top. */
 .projectActiveMedia{
+  position: relative;
   aspect-ratio: 16 / 9;
-  overflow: hidden;
   background-color: black;
 }
-.projectActiveMedia video,
-.projectActiveMedia img{
+.projectSlides{
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* Sideways swipes are the gallery's; up and down still scroll the page. */
+  touch-action: pan-y;
+}
+.projectTrack{
+  display: flex;
+  height: 100%;
+  transition: transform .4s cubic-bezier(.25, .8, .25, 1);
+}
+.projectTrack.dragging{
+  transition: none;
+}
+.projectSlide{
+  flex: 0 0 100%;
+  height: 100%;
+}
+.projectSlide video,
+.projectSlide img{
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
+
+/* Previous / next: round, light, over the sides of the picture. */
+.projectArrow{
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.08vw;
+  height: 2.08vw;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ffffffcc;
+  box-shadow: 0 .1vw .42vw #00000033;
+  font-size: 1vw !important;
+  letter-spacing: normal;
+  translate: 0 -50%;
+  cursor: pointer;
+  transition: opacity .2s ease, background-color .2s ease;
+}
+.projectArrow.left{ left: .83vw; }
+.projectArrow.right{ right: .83vw; }
+.projectArrow:hover{
+  background: white;
+}
+.projectArrow:disabled{
+  opacity: 0;
+  pointer-events: none;
+}
+.projectArrow:focus-visible{
+  outline: .1vw solid white;
+  outline-offset: .2vw;
+}
+
+/* "3 / 12", top left of the picture. */
+.projectCounter{
+  position: absolute;
+  top: .83vw;
+  left: .83vw;
+  z-index: 1;
+  margin: 0;
+  padding: .21vw .63vw;
+  border-radius: 1.04vw;
+  background: #00000080;
+  color: white;
+  font-size: .73vw;
+  letter-spacing: .1vw;
+  pointer-events: none;
+}
+
 .projectEnlarge{
   display: block;
   width: 100%;
@@ -72,6 +144,7 @@
   position: relative;
 }
 .projectThumbnails{
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1.04vw;
@@ -256,11 +329,22 @@
 .projectPopupFrame{
   position: relative;
 }
-.projectPopupFrame img{
+.projectPopupFrame img,
+.projectPopupFrame video{
   display: block;
   max-width: 90vw;
   max-height: 90vh;
   object-fit: contain;
+}
+/* In the enlarged view the arrows sit at the screen's sides, the counter
+   at the bottom. */
+.projectPopupArrow.left{ left: 1.56vw; }
+.projectPopupArrow.right{ right: 1.56vw; }
+.projectPopupCounter{
+  top: auto;
+  bottom: 1.56vw;
+  left: 50%;
+  translate: -50% 0;
 }
 /* Close button (look in CloseButton.css), in the picture's corner. */
 .projectPopup .projectPopupX{
@@ -381,6 +465,31 @@
 
   .projectStatus{
     font-size: 4.27vw;
+  }
+  .projectArrow{
+    width: 8vw;
+    height: 8vw;
+    font-size: 4.27vw !important;
+  }
+  .projectArrow.left{ left: 2.13vw; }
+  .projectArrow.right{ right: 2.13vw; }
+  .projectArrow:focus-visible{
+    outline-width: .53vw;
+  }
+  .projectCounter{
+    top: 2.13vw;
+    left: 2.13vw;
+    padding: .8vw 2.4vw;
+    border-radius: 4vw;
+    font-size: 2.93vw;
+    letter-spacing: .27vw;
+  }
+  .projectPopupArrow.left{ left: 2.13vw; }
+  .projectPopupArrow.right{ right: 2.13vw; }
+  .projectPopupCounter{
+    top: auto;
+    bottom: 5.33vw;
+    left: 50%;
   }
   .projectPopup .projectPopupX{
     top: auto;
