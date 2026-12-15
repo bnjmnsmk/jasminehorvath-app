@@ -21,6 +21,17 @@
 	"r2_buckets": [
 		{ "binding": "MEDIA", "bucket_name": "jasminehorvath-media" }
 	],
+	// Per-visitor (IP) limit on /media requests, so a bot can't run up R2
+	// reads. 150 a minute is far above what a real visitor needs (a page of
+	// covers is ~30, a video ~3-20 range requests). namespace_id is any
+	// number unique among this account's rate limiters.
+	"ratelimits": [
+		{
+			"name": "MEDIA_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 150, "period": 60 }
+		}
+	],
 	"observability": {
 		"enabled": true
 	},
