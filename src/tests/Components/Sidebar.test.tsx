@@ -1,15 +1,15 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setIntersecting } from "../intersectionObserver";
 import Sidebar from "../../Components/Sidebar";
 
 // A page like Home: a landing section without data-section, then two that opt in.
-function renderPage(){
+function renderPage({ star = true } = {}){
     render(
         <MemoryRouter>
-            <Sidebar/>
+            <Sidebar star={star}/>
             <section data-testid="landing"/>
             <section data-testid="main" data-section="Main"/>
             <section data-testid="contact" data-section="Contact"/>
@@ -103,6 +103,15 @@ describe("Sidebar", () => {
 
         beforeEach(() => { vi.useFakeTimers(); });
         afterEach(() => { vi.useRealTimers(); });
+
+        it("never plays on a page that doesn't ask for it (anywhere but home)", () => {
+            const { main } = renderPage({ star: false });
+
+            startStar(main);
+            wait(60000);
+
+            expect(star()).toBeNull();
+        });
 
         it("starts once the sidebar has been visible for 5 seconds", () => {
             const { main } = renderPage();
@@ -220,5 +229,24 @@ describe("Sidebar", () => {
         expect(scroll).toHaveBeenCalledTimes(1);
         expect(scroll).toHaveBeenCalledWith({ behavior: "smooth" });
         expect(scroll.mock.contexts[0]).toBe(contact);
+    });
+
+    it("opens the home page at a section this page doesn't have", async () => {
+        function Where(){
+            const { pathname, hash } = useLocation();
+            return <p data-testid="where">{pathname + hash}</p>;
+        }
+        render(
+            <MemoryRouter initialEntries={["/archive"]}>
+                <Sidebar/>
+                <section data-section="Archive"/>
+                <Routes><Route path="*" element={<Where/>}/></Routes>
+            </MemoryRouter>
+        );
+
+        await userEvent.click(screen.getByRole("button", { name: "Portfolio" }));
+
+        expect(screen.getByTestId("where")).toHaveTextContent("/#Portfolio");
+        expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
     });
 });

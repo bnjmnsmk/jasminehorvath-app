@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { setIntersecting } from "../intersectionObserver";
 import Home from "../../Pages/Home";
 
@@ -39,5 +39,13 @@ describe("Home", () => {
 
         expect(screen.getByRole("heading", { name: "Jasmine" })).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "Horváth" })).toBeInTheDocument();
+    });
+
+    it("opens at the section named in the address (from another page's sidebar)", () => {
+        render(<MemoryRouter initialEntries={["/#Portfolio"]}><Home/></MemoryRouter>);
+
+        const scroll = vi.mocked(Element.prototype.scrollIntoView);
+        expect(scroll).toHaveBeenCalledTimes(1);
+        expect(scroll.mock.contexts[0]).toHaveAttribute("data-section", "Portfolio");
     });
 });

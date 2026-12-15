@@ -35,7 +35,9 @@
     align-self: center;
     transform: translateX(7.2vw);
 }
-a{
+/* Only Contact's own links: a bare `a` here would style every link on the
+   site (it stacked the archive's cards into one grid cell). */
+.Contact a{
     text-decoration: none;
     color: var(--fontColor);
     grid-row: 2;
@@ -44,7 +46,7 @@ a{
     justify-self:center;
     align-self: center;
 }
-a:hover{
+.Contact a:hover{
     color: var(--fontColor_OnHover);
 }
 #email{

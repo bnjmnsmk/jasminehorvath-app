@@ -1,0 +1,62 @@
+import { media } from "./media";
+
+// The project list comes from the existing backend Worker, as on the old site.
+export const ARCHIVE_API = "https://jasminehorvath-backend.bnjmnsmk.workers.dev/archive";
+
+// The filters, in the order shown.
+export const TAGS = [
+    "VFX", "3D", "Concept design", "Game design",
+    "Sound design", "Projection mapping", "Light art",
+    "VJ", "Installation", "Experimental art", "Photography",
+    "Videography", "Post production", "Web design", "Creative writing", "Editorial design",
+    "Motion design", "Digital art", "Animation", "Character design", "Environment design",
+    "Textile design", "Jewellery", "AI", "Mixed media", "Fashion", "Performance",
+];
+
+export const INTRO = "MY PROJECTS ARE A REFLECTION OF MYSELF, MY CURRENT INTERESTS, HYPERFIXATIONS ...\n"
+    + "LOOKING BACK AT THEM I SEE CLEARLY MY PERSONALITY REFLECTED BACK FROM THEM.\n"
+    + "IN THIS ARCHIVE I STORE EVERY PIECE THAT IS MEANINGFUL FOR ME AND IN MY CREATION.";
+
+/** One project, as the backend returns it (only the fields the site uses). */
+export type Project = {
+    title: string;
+    year: number;
+    tags: string[];
+    /** Lower comes first. */
+    importance: number;
+    folderName: string;
+    fileNames: string[];
+    coverPicture?: string;
+    showreel?: boolean;
+};
+
+let projectsPromise: Promise<Project[]> | null = null;
+
+/** Fetched once and shared; a failed fetch is retried on the next call. */
+export function getProjects(): Promise<Project[]>{
+    projectsPromise ??= fetch(ARCHIVE_API)
+        .then((res) => {
+            if (!res.ok) throw new Error(`Archive API returned ${res.status}`);
+            return res.json() as Promise<Project[]>;
+        })
+        .catch((err: unknown) => {
+            projectsPromise = null;
+            throw err;
+        });
+    return projectsPromise;
+}
+
+/** For tests: forget the shared fetch. */
+export function resetProjects(){
+    projectsPromise = null;
+}
+
+/** The project's cover picture, from R2 (undefined if it has none). */
+export function coverUrl(project: Project){
+    const file = project.coverPicture ?? project.fileNames.find((f) => f.includes("cover"));
+    return file ? media(`archive/${project.folderName}/${file}`) : undefined;
+}
+
+/** Link to a project's page, remembering where the visitor came from. */
+export const projectLink = (title: string, from: string) =>
+    `/project?${new URLSearchParams({ title, from })}`;

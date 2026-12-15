@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import LiquidGlass from "./LiquidGlass";
 import "./Sidebar.css"
 
@@ -19,9 +19,6 @@ const LINKS: { label: string; section?: string; to?: string }[] = [
 // the falling star points it out.
 const STAR_DELAY_MS = 5000;
 
-function scrollToSection(name: string){
-    document.querySelector(`[data-section="${name}"]`)?.scrollIntoView({ behavior: "smooth" });
-}
 
 // Where a section sits on the page, so its title can sit alongside it.
 type SectionSpan = { name: string; top: number; height: number };
@@ -31,8 +28,11 @@ type SectionSpan = { name: string; top: number; height: number };
  * Each section opts in with a `data-section="Name"` attribute and gets its
  * own title in the sidebar, laid alongside that section. The sidebar hides
  * itself while no such section is on screen (the landing page).
+ *
+ * `star`: play the falling-star intro that points the sidebar out. Only the
+ * home page asks for it; on other pages the visitor already knows it.
  */
-function Sidebar(){
+function Sidebar({ star = false }: { star?: boolean }){
     const [current, setCurrent] = useState<string | null>(null);
     const [spans, setSpans] = useState<SectionSpan[]>([]);
     const [starFalling, setStarFalling] = useState(false);
@@ -44,6 +44,15 @@ function Sidebar(){
     // during the star, the run in progress finishes but no further run starts.
     const sidebarHovered = useRef(false);
     const sidebarVisible = current !== null;
+    const navigate = useNavigate();
+
+    // Scrolls to the section on this page, or, when this page doesn't have
+    // it (the archive has no Portfolio), opens the home page at it.
+    const goToSection = (name: string) => {
+        const section = document.querySelector(`[data-section="${name}"]`);
+        if (section) section.scrollIntoView({ behavior: "smooth" });
+        else navigate(`/#${name}`);
+    };
 
     useEffect(() => {
         const sections = document.querySelectorAll<HTMLElement>("[data-section]");
@@ -91,7 +100,7 @@ function Sidebar(){
     // hovered, let the star fall. Hiding it again (scrolling back to the
     // landing page) restarts the wait.
     useEffect(() => {
-        if (!sidebarVisible || starStarted.current || sidebarHovered.current) return;
+        if (!star || !sidebarVisible || starStarted.current || sidebarHovered.current) return;
 
         const timer = setTimeout(() => {
             if (sidebarHovered.current) return;
@@ -99,7 +108,7 @@ function Sidebar(){
             setStarFalling(true);
         }, STAR_DELAY_MS);
         return () => clearTimeout(timer);
-    }, [sidebarVisible]);
+    }, [star, sidebarVisible]);
 
     return(
         <aside
@@ -111,7 +120,7 @@ function Sidebar(){
                     {LINKS.map(({ label, section, to }) =>
                         to
                             ? <Link key={label} to={to} className="sidebarLink">{label}</Link>
-                            : <button key={label} type="button" className="sidebarLink" onClick={() => scrollToSection(section!)}>{label}</button>
+                            : <button key={label} type="button" className="sidebarLink" onClick={() => goToSection(section!)}>{label}</button>
                     )}
                 </nav>
             </LiquidGlass>
