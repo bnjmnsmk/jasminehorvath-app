@@ -1,0 +1,372 @@
+@font-face {
+  font-family: "CenturyGothic";
+  src: url(../assets/fonts/CenturyGothic/centurygothic.ttf);
+}
+
+/* Sizes in vw, converted from the Cloudflare site at 1920px wide
+   (1vw = 19.2px); phones below at 375px wide. */
+
+/* The sidebar is positioned against this, so it spans the whole page. */
+.archivePage{
+  position: relative;
+}
+
+.Archive{
+  font-family: "CenturyGothic";
+  letter-spacing: .16vw;
+  color: black;
+}
+.Archive button{
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* Intro, typed out (Archive.tsx). Both copies of the text share one grid
+   cell: the invisible full one sets the height. */
+.archiveIntro{
+  display: grid;
+  /* 84vw on the Cloudflare site; a touch wider so the last line, with its
+     typo fixed (MEANINGFUL), still fits on one line. */
+  width: 86vw;
+  margin: 0 auto;
+  padding: 1.04vw 0;
+  font-size: 1.67vw;
+  white-space: pre-wrap;
+  text-align: start;
+}
+.archiveIntroSpace,
+.archiveIntroTyped{
+  grid-area: 1 / 1;
+}
+.archiveIntroSpace{
+  visibility: hidden;
+}
+
+/* Results count and "clear filters" above the tags. */
+.archiveDivider{
+  display: flex;
+  justify-content: space-between;
+  padding: 1.56vw 5.21vw 0 6.25vw;
+  font-size: .83vw;
+}
+.archiveClear{
+  padding: 0;
+  border: none;
+  background: none;
+  text-decoration: underline;
+  color: #595959 !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Phones only. */
+.archiveFiltersToggle,
+.archiveClearPhone{
+  display: none;
+}
+
+.archiveTags{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.98vw, 1fr));
+  justify-items: center;
+  align-items: center;
+  row-gap: 1.04vw;
+  padding: .52vw 5.21vw 3.65vw;
+}
+
+/* A glass pill (see LiquidGlass); lime once chosen. */
+.archiveTag{
+  width: 10.42vw;
+  height: 2.6vw;
+  border-radius: 2.6vw;
+}
+.archiveTag > .glassLayer{
+  border-radius: inherit;
+}
+.archiveTag.active > .glassTint{
+  background: #adff28;
+}
+.archiveTag button{
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.archiveTag button:focus-visible{
+  outline: .1vw solid black;
+  outline-offset: .2vw;
+}
+.archiveTagName{
+  font-size: .67vw;
+  font-weight: bold;
+  white-space: nowrap;
+}
+/* Choosing it would leave nothing. */
+.archiveTag.empty{
+  opacity: .4;
+}
+.archiveTag.empty button{
+  cursor: default;
+}
+
+/* Phones only: closes the folded tags (look in CloseButton.css). */
+.archiveFiltersX{
+  display: none;
+}
+/* Chosen: a pressed-in pill just inside the button's edge, with a small
+   gap all round. (z-index -1 keeps it under the name; the button, raised
+   above the glass layers, holds it in.) */
+.archiveTag.active button::before{
+  content: "";
+  position: absolute;
+  inset: .21vw;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: inset 0 .16vw .31vw #0000004d;
+}
+
+/* One block per year, newest first. */
+.archiveYear{
+  padding: 2.6vw 5.21vw;
+}
+.archiveYearHeading{
+  display: grid;
+  grid-template-columns: 2.6vw 1fr;
+  align-items: center;
+  color: #595959;
+}
+.archiveYearHeading h2{
+  margin: 1.04vw 0;
+  font-size: 1.25vw;
+}
+.archiveYearHeading hr{
+  width: 25vw;
+  height: 1px;
+  margin: 0 0 0 1.04vw;
+  border: none;
+  background-color: #595959;
+}
+
+.archiveGrid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+  row-gap: 2.08vw;
+}
+
+/* A cover; on hover it fades and the title shows instead. */
+.archiveCard{
+  position: relative;
+  display: block;
+  width: 20.83vw;
+  height: 11.72vw;
+  border-radius: 2.08vw;
+  overflow: hidden;
+  background-color: #B0B0B0;
+  color: black;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.archiveCardCover{
+  position: absolute;
+  inset: 0;
+  transition: opacity .5s ease;
+}
+.archiveCardCover img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.archiveCardTitle{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% -50%;
+  width: 90%;
+  font-size: 1.08vw;
+  text-align: center;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.archiveCard:hover .archiveCardCover,
+.archiveCard:focus-visible .archiveCardCover{
+  opacity: .1;
+}
+.archiveCard:hover .archiveCardTitle,
+.archiveCard:focus-visible .archiveCardTitle{
+  opacity: 1;
+}
+.archiveCard:focus-visible{
+  outline: .1vw solid black;
+  outline-offset: .2vw;
+}
+
+.archiveStatus{
+  padding: 5.21vw 0;
+  text-align: center;
+  font-size: 1.25vw;
+}
+.archiveDots::after{
+  content: "";
+  animation: archiveDots 1.5s infinite steps(4);
+}
+@keyframes archiveDots{
+  0%   { content: ""; }
+  25%  { content: "."; }
+  50%  { content: ".."; }
+  75%  { content: "..."; }
+}
+
+/* Phones: the tags fold into a grey panel, and the covers stack with their
+   titles above. Sizes in vw, converted at 375px wide (1vw = 3.75px). */
+@media screen and (max-width: 768px){
+  .Archive{
+    letter-spacing: .8vw;
+  }
+  .archiveIntro{
+    width: auto;
+    padding: 16vw 5.33vw 5.33vw;
+    font-size: 4.27vw;
+    letter-spacing: .27vw;
+  }
+
+  .archiveDivider{
+    display: none;
+  }
+
+  .archiveFilters{
+    position: relative;
+    margin: 5.33vw;
+    border-radius: 13.33vw;
+    background-color: #B0B0B0;
+  }
+  .archiveFiltersToggle{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5.33vw;
+    width: 100%;
+    padding: 2.67vw 0;
+    border: none;
+    background: none;
+    font-size: 4.27vw !important;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Beside "// 29 results", clear of the title above and of the
+     panel's rounded corner. */
+  .archiveFiltersX{
+    display: block;
+    top: 11.07vw;
+    right: 5.33vw;
+  }
+
+  /* Two equal columns, with a gap between the tags in a row (and rows). */
+  .archiveTags{
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.2vw 2.67vw;
+    padding: 2.67vw 5.33vw 5.33vw;
+  }
+  .archiveFilters.open .archiveTags{
+    display: grid;
+  }
+  /* A little smaller than before (160x40px) to fit the gap. */
+  .archiveTag{
+    width: 100%;
+    height: 9.6vw;
+    border-radius: 13.33vw;
+  }
+  .archiveTag button:focus-visible{
+    outline-width: .53vw;
+  }
+  /* Tighter spacing, so the longest names (Projection mapping) still fit. */
+  .archiveTagName{
+    font-size: 2.67vw;
+    letter-spacing: .4vw;
+  }
+  .archiveTag.active button::before{
+    inset: 1.07vw;
+    box-shadow: inset 0 .8vw 1.6vw #0000004d;
+  }
+
+  .archiveFilters.open .archiveClearPhone{
+    display: block;
+    width: 100%;
+    padding: 2.67vw 0 5.33vw;
+    font-size: 4.27vw;
+    color: black !important;
+  }
+
+  .archiveYears{
+    padding-bottom: 13.33vw;
+  }
+  .archiveYear{
+    padding: 0;
+  }
+  .archiveYearHeading{
+    grid-template-columns: auto 1fr;
+    padding-left: 5.33vw;
+  }
+  .archiveYearHeading h2{
+    margin: 3.47vw 0;
+    font-size: 4.27vw;
+  }
+  .archiveYearHeading hr{
+    width: auto;
+    margin: 0 5.33vw 0 2.67vw;
+  }
+
+  .archiveGrid{
+    grid-template-columns: 1fr;
+    row-gap: 10.67vw;
+  }
+
+  /* Title above the cover, always shown. */
+  .archiveCard{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.07vw;
+    width: 80vw;
+    height: auto;
+    border-radius: 0;
+    overflow: visible;
+    background: none;
+  }
+  .archiveCardTitle{
+    position: static;
+    translate: none;
+    font-size: 3.84vw;
+    opacity: 1;
+  }
+  .archiveCardCover{
+    position: relative;
+    width: 80vw;
+    height: 45.07vw;
+    border-radius: 10.67vw;
+    overflow: hidden;
+    background-color: #B0B0B0;
+  }
+  .archiveCard:hover .archiveCardCover{
+    opacity: 1;
+  }
+  .archiveCard:focus-visible{
+    outline-width: .53vw;
+  }
+
+  .archiveStatus{
+    padding: 13.33vw 5.33vw;
+    font-size: 4.27vw;
+  }
+}
