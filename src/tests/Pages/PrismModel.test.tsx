@@ -7,13 +7,13 @@ function renderPrism(){
     render(<MemoryRouter initialEntries={["/prismModel"]}><App/></MemoryRouter>);
 }
 
-describe("PRISM model page", () => {
+describe("PRISMmodel page", () => {
     it("is served at /prismModel, with its title", () => {
         renderPrism();
 
         expect(screen.getByRole("heading", { level: 1, name: "PRISMmodel" })).toBeInTheDocument();
         expect(screen.getByRole("heading", { level: 2, name: "(Perception Regulation & Implicit Sensory Manipulation)" })).toBeInTheDocument();
-        expect(document.title).toBe("PRISM model - Jasmine Horváth");
+        expect(document.title).toBe("PRISMmodel - Jasmine Horváth");
     });
 
     it("is a sidebar section called PRISMmodel, followed by Contact", () => {

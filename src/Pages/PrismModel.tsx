@@ -8,7 +8,7 @@ const Hl = ({ children }: { children: ReactNode }) => <mark className="prismHigh
 
 function PrismModel(){
     useEffect(() => {
-        document.title = "PRISM model - Jasmine Horváth";
+        document.title = "PRISMmodel - Jasmine Horváth";
     }, []);
 
     return(
@@ -17,13 +17,13 @@ function PrismModel(){
             <section className="Prism" data-section="PRISMmodel">
                 <article className="prismText">
                     <header className="prismTitle">
-                        <h1>PRISM model</h1>
+                        <h1>PRISMmodel</h1>
                         <h2>(Perception Regulation &amp; Implicit Sensory Manipulation)</h2>
                     </header>
 
                     <div className="prismDescription">
                         <p>
-                            <Hl><strong>PRISM model</strong></Hl> is an ongoing research framework I developed to explore
+                            <Hl><strong>PRISMmodel</strong></Hl> is an ongoing research framework I developed to explore
                             how perception can be shaped through art. Its core goal is to understand how different sensory
                             and structural elements - <Hl>narrative, visual composition, sound, and timing</Hl> - can be
                             intentionally combined to influence how an experience is processed,
@@ -114,7 +114,7 @@ function PrismModel(){
                             meaning.
                         </p>
                         <p>
-                            The <Hl>PRISM model</Hl> builds on these ideas by structuring how different techniques - such
+                            The <Hl>PRISMmodel</Hl> builds on these ideas by structuring how different techniques - such
                             as <Hl>cognitive overload, emotional triggering, priming, repetition, and narrative
                             tension</Hl> - can work together to guide perception, influence memory, and create longer-term
                             impact. It’s a way of thinking about art not just as expression, but as an experience that

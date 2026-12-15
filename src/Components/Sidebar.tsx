@@ -10,7 +10,7 @@ const LINKS: { label: string; section?: string; to?: string }[] = [
     { label: "Main", section: "Main" },
     { label: "Portfolio", section: "Portfolio" },
     { label: "Archive", to: "/archive" },
-    { label: "PRISM model", to: "/prismModel" },
+    { label: "PRISMmodel", to: "/prismModel" },
     { label: "About", section: "About" },
     { label: "Contact", section: "Contact" },
 ];
