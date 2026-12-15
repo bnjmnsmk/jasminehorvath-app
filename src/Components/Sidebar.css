@@ -187,3 +187,115 @@
     display: none;
   }
 }
+
+/* Phone navigation: a glass bar along the top, from the Cloudflare
+   mobileNavBar (measured at 375px wide: 1vw = 3.75px). */
+.mobileNav{
+  display: none;
+}
+@media screen and (max-width: 768px){
+  .mobileNav{
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    /* Above the page and the sidebar (10), under the popups (20+). */
+    z-index: 15;
+    font-family: "CenturyGothic";
+    color: black;
+    letter-spacing: normal;
+    /* Hidden on the landing page, like the sidebar. */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s ease;
+  }
+  .mobileNav.visible{
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mobileNavGlass{
+    display: block;
+  }
+
+  /* The bar: the icon left, the section's name right. */
+  .mobileNavBar{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.67vw;
+    width: 100%;
+    height: 13.33vw;
+    padding: 0 8vw;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobileNavIcon{
+    font-size: 8.53vw;
+    line-height: 1;
+  }
+  .mobileNavTitle{
+    padding-top: 5.33vw;
+    font-size: 5.55vw;
+  }
+  .mobileNavBar:focus-visible{
+    outline: .53vw solid black;
+    outline-offset: -1.07vw;
+  }
+
+  /* The menu drops down: the wrapper grows from 0 to its content's height
+     (grid rows animate, height: auto doesn't), the links slide in. */
+  .mobileNavMenuWrapper{
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s ease;
+  }
+  .mobileNav.open .mobileNavMenuWrapper{
+    grid-template-rows: 1fr;
+  }
+  .mobileNavMenu{
+    display: flex;
+    flex-direction: column;
+    gap: 2.67vw;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 5.33vw;
+    opacity: 0;
+    translate: 0 -10vw;
+    transition: opacity .3s ease, translate .3s ease, padding .3s ease;
+  }
+  .mobileNav.open .mobileNavMenu{
+    padding-bottom: 5.33vw;
+    opacity: 1;
+    translate: 0 0;
+  }
+  /* The black line under the bar. */
+  .mobileNavMenu::before{
+    content: "";
+    flex: none;
+    height: .53vw;
+    margin-top: 1.6vw;
+    background: black;
+  }
+  .mobileNavLink{
+    padding: 0 2.67vw;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 4.69vw;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobileNavLink:focus-visible{
+    outline: .53vw solid black;
+    outline-offset: .53vw;
+  }
+}

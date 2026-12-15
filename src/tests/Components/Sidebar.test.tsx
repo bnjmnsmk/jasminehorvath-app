@@ -1,9 +1,12 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setIntersecting } from "../intersectionObserver";
 import Sidebar from "../../Components/Sidebar";
+
+// The desktop sidebar's own links (the phone bar has the same ones).
+const inSidebar = () => within(screen.getByRole("complementary"));
 
 // A page like Home: a landing section without data-section, then two that opt in.
 function renderPage({ star = true } = {}){
@@ -80,7 +83,7 @@ describe("Sidebar", () => {
     it("lists the navigation links in order", () => {
         renderPage();
 
-        const names = [...screen.getByRole("navigation").children].map((el) => el.textContent);
+        const names = [...inSidebar().getByRole("navigation").children].map((el) => el.textContent);
 
         expect(names).toEqual(["Main", "Portfolio", "Archive", "PRISMmodel", "About", "Contact"]);
     });
@@ -88,8 +91,8 @@ describe("Sidebar", () => {
     it("links to the other pages", () => {
         renderPage();
 
-        expect(screen.getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/archive");
-        expect(screen.getByRole("link", { name: "PRISMmodel" })).toHaveAttribute("href", "/prismModel");
+        expect(inSidebar().getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/archive");
+        expect(inSidebar().getByRole("link", { name: "PRISMmodel" })).toHaveAttribute("href", "/prismModel");
     });
 
     describe("falling-star intro", () => {
@@ -223,7 +226,7 @@ describe("Sidebar", () => {
     it("scrolls smoothly to a section on this page", async () => {
         const { contact } = renderPage();
 
-        await userEvent.click(screen.getByRole("button", { name: "Contact" }));
+        await userEvent.click(inSidebar().getByRole("button", { name: "Contact" }));
 
         const scroll = vi.mocked(Element.prototype.scrollIntoView);
         expect(scroll).toHaveBeenCalledTimes(1);
@@ -244,9 +247,83 @@ describe("Sidebar", () => {
             </MemoryRouter>
         );
 
-        await userEvent.click(screen.getByRole("button", { name: "Portfolio" }));
+        await userEvent.click(inSidebar().getByRole("button", { name: "Portfolio" }));
 
         expect(screen.getByTestId("where")).toHaveTextContent("/#Portfolio");
         expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    });
+});
+
+describe("Phone navigation bar", () => {
+    const bar = () => document.querySelector<HTMLElement>(".mobileNav")!;
+    const toggle = () => within(bar()).getByRole("button", { name: /^Menu/ });
+    const menu = () => within(bar()).getByRole("navigation", { name: "Menu" });
+
+    it("is hidden and out of reach on the landing page", () => {
+        renderPage();
+
+        expect(bar()).not.toHaveClass("visible");
+        expect(bar()).toHaveAttribute("inert");
+    });
+
+    it("shows the name of the section on screen", () => {
+        const { main, contact } = renderPage();
+
+        setIntersecting(main, true);
+        expect(bar()).toHaveClass("visible");
+        expect(bar()).not.toHaveAttribute("inert");
+        expect(toggle()).toHaveAccessibleName("Menu, Main");
+
+        setIntersecting(contact, true);
+        setIntersecting(main, false);
+        expect(toggle()).toHaveTextContent("Contact");
+    });
+
+    it("opens and closes the menu with a tap on the bar", async () => {
+        const { main } = renderPage();
+        setIntersecting(main, true);
+        expect(toggle()).toHaveAttribute("aria-expanded", "false");
+        expect(menu()).toHaveAttribute("inert");
+
+        await userEvent.click(toggle());
+        expect(toggle()).toHaveAttribute("aria-expanded", "true");
+        expect(bar()).toHaveClass("open");
+        expect(menu()).not.toHaveAttribute("inert");
+        expect([...menu().children].map((el) => el.textContent))
+            .toEqual(["Main", "Portfolio", "Archive", "PRISMmodel", "About", "Contact"]);
+
+        await userEvent.click(toggle());
+        expect(bar()).not.toHaveClass("open");
+    });
+
+    it("closes with a tap outside it, or Escape", async () => {
+        const { main } = renderPage();
+        setIntersecting(main, true);
+
+        await userEvent.click(toggle());
+        await userEvent.click(main);
+        expect(bar()).not.toHaveClass("open");
+
+        await userEvent.click(toggle());
+        await userEvent.keyboard("{Escape}");
+        expect(bar()).not.toHaveClass("open");
+    });
+
+    it("closes and goes to a section when one of its links is tapped", async () => {
+        const { main, contact } = renderPage();
+        setIntersecting(main, true);
+
+        await userEvent.click(toggle());
+        await userEvent.click(within(menu()).getByRole("button", { name: "Contact" }));
+
+        expect(bar()).not.toHaveClass("open");
+        expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[0]).toBe(contact);
+    });
+
+    it("links to the other pages", () => {
+        renderPage();
+
+        expect(within(menu()).getByRole("link", { name: "Archive" })).toHaveAttribute("href", "/archive");
+        expect(within(menu()).getByRole("link", { name: "PRISMmodel" })).toHaveAttribute("href", "/prismModel");
     });
 });
