@@ -183,27 +183,31 @@
   justify-content: center;
   background-color: black;
 }
-.showreelX{
-  align-self: center;
-  width: 80vw;
-  padding: 0;
-  border: none;
-  background: none;
-  text-align: end;
-  font-family: "CenturyGothic";
-  font-size: 1.67vw;
-  font-weight: 100;
-  color: white;
-  transform: translate(1.04vw, -1.04vw);
-  cursor: pointer;
+/* The video, with the close button pinned to it. It always fits the
+   screen, so the button can't end up off screen: 80vw wide, or less if the
+   window is short (16:9, so 160vh wide makes it 90vh tall). */
+.showreelFrame{
+  position: relative;
+  animation: showreelIn .5s ease;
 }
 .showreelPopup video{
-  width: 80vw;
-  animation: showreelIn .5s ease;
+  display: block;
+  width: min(80vw, 160vh);
 }
 @keyframes showreelIn{
   from { opacity: 0; transform: scale(.5); }
   to   { opacity: 1; transform: scale(1); }
+}
+/* Close button (look in CloseButton.css): inside the video's top-right
+   corner, fading in once the video has grown in. */
+.showreelPopup .showreelX{
+  top: .83vw;
+  right: .83vw;
+  animation: showreelXIn .4s ease .5s both;
+}
+@keyframes showreelXIn{
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* Phones: a stack of wide, short cards; a tap opens one (Portfolio.tsx).
@@ -286,11 +290,13 @@
     letter-spacing: .27vw;
   }
 
-  .showreelX{
-    font-size: 8.53vw;
-    transform: translate(2.67vw, -2.67vw);
-  }
   .showreelPopup video{
-    width: 90vw;
+    width: min(100vw, 160vh);
+  }
+  /* Above the video, on its right edge, as with the design principles. */
+  .showreelPopup .showreelX{
+    top: auto;
+    bottom: calc(100% + 3.2vw);
+    right: 2.67vw;
   }
 }

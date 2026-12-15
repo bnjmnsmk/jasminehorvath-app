@@ -14,7 +14,7 @@ describe("Home", () => {
         const page = renderHome();
 
         const sections = [...page.querySelectorAll("section")].map((s) => s.className.split(" ")[0]);
-        expect(sections).toEqual(["landingPage", "quote", "Portfolio", "Contact"]);
+        expect(sections).toEqual(["landingPage", "quote", "Portfolio", "About", "Contact"]);
     });
 
     it("names the sections the sidebar tracks, and not the landing page", () => {
@@ -22,7 +22,7 @@ describe("Home", () => {
 
         expect(page.querySelector(".landingPage")).not.toHaveAttribute("data-section");
         const named = [...page.querySelectorAll("[data-section]")].map((s) => s.getAttribute("data-section"));
-        expect(named).toEqual(["Main", "Portfolio", "Contact"]);
+        expect(named).toEqual(["Main", "Portfolio", "About", "Contact"]);
     });
 
     it("wires the sidebar to the real sections", () => {

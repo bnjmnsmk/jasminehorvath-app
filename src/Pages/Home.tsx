@@ -1,4 +1,5 @@
 import "./Home.css"
+import About from "../Components/About"
 import Contact from "../Components/Contact"
 import LandingPage from "../Components/LandingPage"
 import Main from "../Components/Main"
@@ -13,6 +14,7 @@ function Home(){
       <LandingPage></LandingPage>
       <Main></Main>
       <Portfolio></Portfolio>
+      <About></About>
       <Contact></Contact>
     </div>
   )

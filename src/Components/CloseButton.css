@@ -1,0 +1,49 @@
+/* The close button of the popups (design principles, showreel): a plain
+   white circle with a thin cross. Where it sits, and when it appears, is up
+   to each popup. Sizes in vw: 1920 wide on desktop, 375 on phones. */
+.closeButton{
+  position: absolute;
+  width: 2.08vw;
+  height: 2.08vw;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ffffffe6;
+  box-shadow: 0 .1vw .42vw #00000033;
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+.closeButton:hover{
+  background: white;
+}
+.closeButton::before,
+.closeButton::after{
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40%;
+  height: .08vw;
+  background: black;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+.closeButton::after{
+  rotate: -45deg;
+}
+.closeButton:focus-visible{
+  outline: .1vw solid white;
+  outline-offset: .2vw;
+}
+
+@media screen and (max-width: 768px){
+  .closeButton{
+    width: 10.67vw;
+    height: 10.67vw;
+    box-shadow: 0 .53vw 2.13vw #00000033;
+  }
+  .closeButton::before,
+  .closeButton::after{
+    height: .4vw;
+  }
+}

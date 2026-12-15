@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useInView } from "../hooks/useInView";
 import { media } from "../media";
 import LiquidGlass from "./LiquidGlass";
+import "./CloseButton.css"
 import "./Portfolio.css"
 
 type Project = { title: string; slug: string; cover: string; tag: string; description: string };
@@ -138,8 +139,11 @@ function ShowreelPopup({ src, onClose }: { src: string; onClose: () => void }){
 
     return(
         <div className="showreelPopup" role="dialog" aria-modal="true" aria-label="Showreel">
-            <button type="button" className="showreelX" aria-label="Close the showreel" onClick={onClose}>✖</button>
-            <video src={src} controls preload="metadata" playsInline/>
+            <div className="showreelFrame">
+                <video src={src} controls preload="metadata" playsInline/>
+                {/* Same close button as the design principles (CloseButton.css). */}
+                <button type="button" className="closeButton showreelX" aria-label="Close the showreel" onClick={onClose}/>
+            </div>
         </div>
     );
 }
