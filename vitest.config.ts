@@ -7,7 +7,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    setupFiles: ['./src/tests/setup.ts'],
+    // polyfills.ts must come first: it has to run before React is loaded.
+    setupFiles: ['./src/tests/polyfills.ts', './src/tests/setup.ts'],
     include: ['src/tests/**/*.test.{ts,tsx}'],
   },
 })

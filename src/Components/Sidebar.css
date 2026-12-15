@@ -50,6 +50,59 @@
   box-shadow: inset -.1vw 0 0 0 #ffffff80;
 }
 
+/* Falling-star intro along the right edge, the first time the sidebar
+   appears after each page load (Sidebar.tsx decides when).
+
+   Colour: the site's lime (#D1F09F, as in the portfolio tags and the
+   glowing text in the Main video) for the star itself, with a deeper green
+   glow so it still shows over the light grey beside the Main video. */
+.sidebar{
+  --starColor: #D1F09F;
+  --starGlow: #3f7a2e;
+}
+/* One screen tall and stuck to the screen like the glass box, laid over it
+   (the negative margin). Clips the star top and bottom, but not sideways,
+   so it can stick out past the border. */
+.sidebarStarTrack{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-top: -100vh;
+  overflow-x: visible;
+  overflow-y: clip;
+  pointer-events: none;
+}
+.sidebarStar{
+  position: absolute;
+  top: 0;
+  /* Straddles the border, mostly on its outer side. */
+  right: -.07vw;
+  width: .1vw;
+  /* Long tail, a bit taller than the screen. */
+  height: 150vh;
+  pointer-events: none;
+
+  /* Bright head at the bottom, tail fading out above it. */
+  background: linear-gradient(to bottom, transparent, var(--starColor));
+  border-radius: 0 0 .1vw .1vw;
+  /* drop-shadow follows the fade, so the glow thins out along the tail too. */
+  filter: drop-shadow(0 0 .3vw var(--starGlow));
+
+  transform: translateY(-100%);
+  /* 5s per run: 3s fall, then 2s pause. Two runs. */
+  animation: sidebarStarFall 5s ease-in 2;
+}
+@keyframes sidebarStarFall{
+  0%   { transform: translateY(-100%); }
+  60%  { transform: translateY(100vh); }
+  100% { transform: translateY(100vh); }
+}
+@media (prefers-reduced-motion: reduce){
+  .sidebarStar{
+    display: none;
+  }
+}
+
 .sidebarLabel{
   grid-column: 1;
   grid-row: 1;
