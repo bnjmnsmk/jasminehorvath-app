@@ -33,7 +33,7 @@ describe("Portfolio", () => {
 
         const titles = cards().map((c) => c.querySelector(".portfolioItemTitle")!.textContent);
         expect(titles).toEqual([
-            "[THETA]", "Indigo", "Franken Force", "Félárnyékban Születő Test", "Top Boy", "Relatív Metszet", "SHOWREEL",
+            "[Theta]", "Indigo", "Franken Force", "Félárnyékban Születő Test", "Top Boy", "Relatív Metszet", "SHOWREEL",
         ]);
     });
 

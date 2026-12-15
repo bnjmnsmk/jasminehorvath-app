@@ -11,7 +11,7 @@ type Project = { title: string; slug: string; cover: string; tag: string; descri
 // which the project page looks it up by.
 const PROJECTS: Project[] = [
     {
-        title: "[THETA]",
+        title: "[Theta]",
         slug: "[Theta]",
         cover: "archive/theta/theta_1_cover.png",
         tag: "gesamtkunstwerk",
