@@ -21,6 +21,8 @@ const bundlePunycode = {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), cloudflare()],
+  // Files served as they are at the site's root (the tab icon, the CV PDF).
+  publicDir: "src/public",
   environments: {
     jasminehorvath_app: {
       optimizeDeps: { rolldownOptions: { plugins: [bundlePunycode] } },

@@ -5,7 +5,7 @@ import principlesBig from "../assets/pictures/about/design_principles_big.webp";
 import "./CloseButton.css"
 import "./About.css"
 
-// The CV, served from public/ (not in the repo yet: drop the PDF in there).
+// The CV, served as it is from src/public/ (publicDir in vite.config.ts).
 const CV_URL = "/CV_JasmineHorvath.pdf";
 
 /**
