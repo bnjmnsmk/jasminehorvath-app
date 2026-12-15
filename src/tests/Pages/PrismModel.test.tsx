@@ -11,16 +11,16 @@ describe("PRISM model page", () => {
     it("is served at /prismModel, with its title", () => {
         renderPrism();
 
-        expect(screen.getByRole("heading", { level: 1, name: "PRISM model" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 1, name: "PRISMmodel" })).toBeInTheDocument();
         expect(screen.getByRole("heading", { level: 2, name: "(Perception Regulation & Implicit Sensory Manipulation)" })).toBeInTheDocument();
         expect(document.title).toBe("PRISM model - Jasmine Horváth");
     });
 
-    it("is a sidebar section called PRISM model, followed by Contact", () => {
+    it("is a sidebar section called PRISMmodel, followed by Contact", () => {
         renderPrism();
 
         const named = [...document.querySelectorAll("[data-section]")].map((s) => s.getAttribute("data-section"));
-        expect(named).toEqual(["PRISM model", "Contact"]);
+        expect(named).toEqual(["PRISMmodel", "Contact"]);
         expect(screen.getByRole("complementary")).toBeInTheDocument();
     });
 
