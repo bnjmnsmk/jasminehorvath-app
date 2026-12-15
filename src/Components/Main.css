@@ -24,5 +24,10 @@
   }
   .quote .mobileVideo{
     display: block;
+    /* The phone video is a bit wider in proportion than a phone screen, so
+       cover cut its sides off. Fit it to the width instead; the light grey
+       above and below blends into the page background. */
+    object-fit: contain;
+    object-position: center;
   }
 }
