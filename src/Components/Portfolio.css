@@ -21,10 +21,16 @@
   letter-spacing: .16vw;
   color: black;
 
-  background-color: #cfcfcf;
-  background-size: cover;
-  /* Picture moved down a little (about 2 cm / 76px at 1920 wide). */
-  background-position: center calc(50% + 3.94vw);
+  /* The page grey, which the picture's own edges fade into. */
+  background-color: #DDDCDC;
+  /* The picture (16:9), zoomed 5% past what's needed to cover the section
+     (100vh tall) and anchored at the top. That moves it down a little, and
+     always hides its last rows below the section: its bottom-right corner
+     has a faint darker band (~40 rows) that otherwise drew a line into About
+     at some window sizes. 5% is about the least that still hides it. */
+  background-size: calc(max(100vw, 100vh * 16 / 9) * 1.05) auto;
+  background-position: center top;
+  background-repeat: no-repeat;
 }
 .Portfolio.bgLoaded{
   background-image: url(../assets/pictures/backgroundMedia/portfolio_bcg1.png);
