@@ -1,0 +1,390 @@
+@font-face {
+  font-family: "CenturyGothic";
+  src: url(../assets/fonts/CenturyGothic/centurygothic.ttf);
+}
+
+/* Sizes in vw, converted from the Cloudflare site at 1920px wide
+   (1vw = 19.2px); phones below at 375px wide (1vw = 3.75px). */
+
+/* The sidebar is positioned against this, so it spans the whole page. */
+.projectPage{
+  position: relative;
+}
+
+.Project{
+  display: grid;
+  grid-template-columns: 50% 50%;
+  min-height: 100vh;
+  background-color: #DDDCDC;
+  font-family: "CenturyGothic";
+  letter-spacing: .16vw;
+  color: black;
+}
+.Project button{
+  font: inherit;
+  color: inherit;
+}
+.phoneOnly{
+  display: none;
+}
+
+/* Left: back link, gallery, tools, PDF. */
+.projectLeft{
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2.6vw 2.6vw 2.6vw 5.21vw;
+}
+.projectBack{
+  width: fit-content;
+  padding-bottom: 1.56vw;
+  font-size: .83vw;
+  color: black;
+  text-decoration: none;
+}
+.projectBack:hover{
+  color: rgb(89, 89, 89);
+}
+
+.projectActiveMedia{
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: black;
+}
+.projectActiveMedia video,
+.projectActiveMedia img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.projectEnlarge{
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.projectThumbnailsWrapper{
+  position: relative;
+}
+.projectThumbnails{
+  display: flex;
+  align-items: center;
+  gap: 1.04vw;
+  padding: 1.04vw 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.projectThumbnails::-webkit-scrollbar{
+  display: none;
+}
+.projectThumbnail{
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 8.33vw;
+  height: 4.69vw;
+  padding: 0;
+  border: none;
+  background: black;
+  cursor: pointer;
+  transition: opacity .2s ease;
+}
+.projectThumbnail:hover{
+  opacity: .6;
+}
+.projectThumbnail.active{
+  border: .26vw solid #D1F09F;
+}
+.projectThumbnail img,
+.projectThumbnail video{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.projectThumbnail:focus-visible,
+.projectEnlarge:focus-visible{
+  outline: .1vw solid black;
+  outline-offset: .2vw;
+}
+
+/* Round arrows over the ends of the strip. */
+.projectStripArrow{
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.56vw;
+  height: 1.56vw;
+  padding: 0;
+  border: .05vw solid black;
+  border-radius: 50%;
+  background-color: #efefef;
+  font-size: 1vw !important;
+  letter-spacing: normal;
+  opacity: .8;
+  translate: 0 -50%;
+  cursor: pointer;
+}
+.projectStripArrow.left{ left: 0; }
+.projectStripArrow.right{ right: 0; }
+.projectStripArrow:disabled{
+  opacity: .3;
+  cursor: default;
+}
+
+.projectTools{
+  margin: 0;
+  font-size: .83vw;
+  font-weight: 500;
+  text-align: start;
+}
+.projectTools strong{
+  font-weight: 600;
+}
+
+.projectPdf{
+  display: flex;
+  justify-content: center;
+  padding: 1.56vw;
+}
+.projectPdf a{
+  padding: .52vw 1.56vw;
+  border: .1vw solid #8f8f8f;
+  border-radius: 2.6vw;
+  background-color: #B0B0B0;
+  font-size: .83vw;
+  letter-spacing: normal;
+  color: black;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.projectPdf a:hover{
+  color: #DDDCDC;
+}
+
+/* Right: title, year, subtitle, credits, tags, description. */
+.projectRight{
+  min-width: 0;
+  padding: 5.21vw 2.6vw 2.6vw;
+}
+.projectRight h1{
+  margin: 1.12vw 0;
+  font-size: 1.67vw;
+}
+.projectYear{
+  margin: .9vw 0;
+  font-size: 1.08vw;
+  font-weight: 600;
+}
+.projectSubtitle{
+  margin: .83vw 0;
+  padding-top: 1.56vw;
+  font-size: 1vw;
+  font-weight: 100;
+}
+.projectContributors{
+  margin: .83vw 0;
+  font-size: 1vw;
+  letter-spacing: .05vw;
+}
+
+.projectTags{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 1.56vw;
+  margin: 0;
+  padding: 1.56vw 0;
+  list-style: none;
+  letter-spacing: .05vw;
+}
+.projectTags li{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 8.33vw;
+  height: 1.3vw;
+  border: .1vw solid black;
+  border-radius: 1.56vw;
+  font-size: .67vw;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.projectDescription{
+  margin: 1vw 0;
+  font-size: 1vw;
+  text-align: justify;
+}
+
+.projectStatus{
+  font-size: 1.25vw;
+}
+.projectDots::after{
+  content: "";
+  animation: projectDots 1.5s infinite steps(4);
+}
+@keyframes projectDots{
+  0%   { content: ""; }
+  25%  { content: "."; }
+  50%  { content: ".."; }
+  75%  { content: "..."; }
+}
+
+/* A picture enlarged over the page. Above the sidebar (z-index 10). */
+.projectPopup{
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, .9);
+  animation: projectPopupIn .3s ease;
+}
+@keyframes projectPopupIn{
+  from { opacity: 0; }
+}
+.projectPopupFrame{
+  position: relative;
+}
+.projectPopupFrame img{
+  display: block;
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+}
+/* Close button (look in CloseButton.css), in the picture's corner. */
+.projectPopup .projectPopupX{
+  top: .83vw;
+  right: .83vw;
+}
+
+/* Phones: one column. The title block first, then the gallery, PDF,
+   description and tools. Sizes in vw, at 375px wide (1vw = 3.75px). */
+@media screen and (max-width: 768px){
+  .phoneOnly{
+    display: revert;
+  }
+  .desktopOnly{
+    display: none;
+  }
+
+  .Project{
+    grid-template-columns: 100%;
+    align-content: start;
+    letter-spacing: .8vw;
+  }
+
+  .projectRight{
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4vw;
+    padding: 18.67vw 2.67vw 2.67vw;
+  }
+  .projectBack{
+    display: none;
+  }
+  .projectBack.phoneOnly{
+    display: block;
+    padding: 0;
+    font-size: 3.41vw;
+  }
+  .projectRight h1{
+    margin: 0;
+    font-size: 6.4vw;
+  }
+  .projectYear{
+    margin: 0;
+    font-size: 4.27vw;
+  }
+  .projectSubtitle{
+    margin: 0;
+    padding-top: 4vw;
+    font-size: 3.84vw;
+    letter-spacing: .27vw;
+  }
+  .projectContributors{
+    margin: 0;
+    font-size: 3.84vw;
+    letter-spacing: .27vw;
+  }
+  .projectTags{
+    gap: 2.67vw;
+    padding: 2.67vw 0;
+    letter-spacing: 0;
+  }
+  .projectTags li{
+    justify-self: stretch;
+    width: auto;
+    height: 3.47vw;
+    border-width: .53vw;
+    border-radius: 8vw;
+    font-size: 2.13vw;
+  }
+
+  .projectLeft{
+    grid-row: 2;
+    padding: 2.67vw;
+  }
+  .projectGallery{ order: 1; }
+  .projectPdf{ order: 2; }
+  .projectDescription.phoneOnly{ order: 3; }
+  .projectTools{ order: 4; }
+
+  .projectThumbnails{
+    gap: 5.33vw;
+    padding: 5.33vw 0;
+  }
+  .projectThumbnail{
+    width: 42.67vw;
+    height: 24vw;
+  }
+  .projectThumbnail.active{
+    border-width: 1.33vw;
+  }
+  .projectStripArrow{
+    width: 8vw;
+    height: 8vw;
+    border-width: .27vw;
+    font-size: 5.97vw !important;
+  }
+
+  .projectPdf{
+    padding: 4vw 0;
+  }
+  .projectPdf a{
+    padding: 2.67vw 8vw;
+    border-width: .53vw;
+    border-radius: 13.33vw;
+    font-size: 4.27vw;
+  }
+
+  .projectDescription{
+    margin: 3.84vw 0;
+    font-size: 3.84vw;
+    letter-spacing: .27vw;
+  }
+  .projectTools{
+    font-size: 3.41vw;
+    color: #595959;
+  }
+
+  .projectStatus{
+    font-size: 4.27vw;
+  }
+  .projectPopup .projectPopupX{
+    top: auto;
+    bottom: calc(100% + 3.2vw);
+    right: 2.67vw;
+  }
+}

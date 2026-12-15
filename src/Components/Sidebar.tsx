@@ -47,9 +47,11 @@ function Sidebar({ star = false }: { star?: boolean }){
     const navigate = useNavigate();
 
     // Scrolls to the section on this page, or, when this page doesn't have
-    // it (the archive has no Portfolio), opens the home page at it.
+    // it (the archive has no Portfolio), opens the home page at it. A section
+    // marked data-section-title-only only borrows the name for its title (a
+    // project page reads "Portfolio"), so the link still goes home.
     const goToSection = (name: string) => {
-        const section = document.querySelector(`[data-section="${name}"]`);
+        const section = document.querySelector(`[data-section="${name}"]:not([data-section-title-only])`);
         if (section) section.scrollIntoView({ behavior: "smooth" });
         else navigate(`/#${name}`);
     };
