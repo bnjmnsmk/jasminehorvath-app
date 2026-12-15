@@ -1,0 +1,296 @@
+@font-face {
+  font-family: "CenturyGothic";
+  src: url(../assets/fonts/CenturyGothic/centurygothic.ttf);
+}
+
+/* Sizes in vw, converted at a 1920px wide screen (1vw = 19.2px). */
+
+.Portfolio{
+  box-sizing: border-box;
+  height: 100vh;
+  /* Sides a touch wider than the Cloudflare 150px: with space-around this
+     narrows the gaps between the cards slightly, so the first card sits just
+     clear of the opened sidebar (10vw). */
+  padding: 5.21vw 8.33vw;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: space-around;
+
+  font-family: "CenturyGothic";
+  letter-spacing: .16vw;
+  color: black;
+
+  background-color: #cfcfcf;
+  background-size: cover;
+  /* Picture moved down a little (about 2 cm / 76px at 1920 wide). */
+  background-position: center calc(50% + 3.94vw);
+}
+.Portfolio.bgLoaded{
+  background-image: url(../assets/pictures/backgroundMedia/portfolio_bcg1.png);
+}
+
+/* A glass card (see LiquidGlass). Narrow with the title written sideways;
+   widens on hover (desktop) or opens on a tap (phones, below). */
+.portfolioItem{
+  position: relative;
+  width: 7.81vw;
+  height: 31.25vw;
+  border-radius: 1.67vw;
+  /* Hides the wide hover content while the card narrows again. */
+  overflow: hidden;
+  box-shadow:
+    0 .31vw .31vw #00000033,
+    0 0 1.04vw #0000001a;
+  transition: width .7s ease;
+  /* No blue flash from the phone browser when a card is tapped. */
+  -webkit-tap-highlight-color: transparent;
+}
+.portfolioItem > .glassLayer{
+  border-radius: inherit;
+}
+
+.portfolioItem h4,
+.portfolioItem h6{
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Title and tag, shown while the card is closed. Above the glass layers
+   (z-index 0-2). */
+.portfolioItemInitial{
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+}
+.portfolioItemTitle{
+  writing-mode: sideways-lr;
+  padding-top: 1.56vw;
+  font-size: 1.42vw;
+  transition: opacity 1s ease;
+}
+.portfolioItemTag{
+  padding-bottom: 1.56vw;
+  font-size: .5vw;
+  color: #D1F09F;
+  text-shadow:
+    -.05vw 0 .42vw #57575766,
+     .05vw 0 .42vw #57575766,
+     0 -.05vw .42vw #57575766,
+     0  .05vw .42vw #57575766;
+  transition: scale .7s ease;
+}
+/* The showreel card only has its title, centred and in the site's lime. */
+.showreel .portfolioItemInitial{
+  justify-content: center;
+}
+.showreel .portfolioItemTitle{
+  padding: 0;
+  color: #D1F09F;
+  text-shadow:
+    -.05vw 0 .42vw #57575766,
+     .05vw 0 .42vw #57575766,
+     0 -.05vw .42vw #57575766,
+     0  .05vw .42vw #57575766;
+}
+
+/* Title, cover and description, shown while the card is open. */
+.portfolioItemHover{
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  gap: 2.08vw;
+  padding-top: 1.56vw;
+
+  opacity: 0;
+  scale: .3;
+  pointer-events: none;
+  /* Closing: fades quickly. */
+  transition: opacity .4s ease, scale .7s ease;
+}
+.portfolioItemHover h4{
+  font-size: 1.25vw;
+}
+.portfolioItemHover a{
+  display: block;
+}
+.hoverPic{
+  display: block;
+  width: 15.63vw;
+  border-radius: 1.67vw;
+}
+.portfolioItemHover p{
+  width: 18.23vw;
+  margin: 0;
+  padding: 0 .52vw;
+  box-sizing: border-box;
+  font-size: .83vw;
+  text-align: center;
+}
+.showreel .portfolioItemHover{
+  justify-content: center;
+  padding: 0;
+}
+.showreelButton{
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* Desktop: open on hover. Kept to devices with a real pointer, so a tap on
+   a touch screen doesn't leave a card stuck open. */
+@media (hover: hover) and (min-width: 769px){
+  .portfolioItem:hover{
+    width: 20.83vw;
+  }
+  .portfolioItem:hover .glassEffect{
+    backdrop-filter: blur(.52vw);
+  }
+  .portfolioItem:hover .portfolioItemTitle{
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  .portfolioItem:hover .portfolioItemTag{
+    scale: 1.5;
+  }
+  .portfolioItem:hover .portfolioItemHover{
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+    /* Opening: fades in slowly. */
+    transition: opacity 1.5s ease, scale .7s ease;
+  }
+}
+
+/* Full-screen showreel player. Above the sidebar (z-index 10). */
+.showreelPopup{
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: black;
+}
+.showreelX{
+  align-self: center;
+  width: 80vw;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: end;
+  font-family: "CenturyGothic";
+  font-size: 1.67vw;
+  font-weight: 100;
+  color: white;
+  transform: translate(1.04vw, -1.04vw);
+  cursor: pointer;
+}
+.showreelPopup video{
+  width: 80vw;
+  animation: showreelIn .5s ease;
+}
+@keyframes showreelIn{
+  from { opacity: 0; transform: scale(.5); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Phones: a stack of wide, short cards; a tap opens one (Portfolio.tsx).
+   Sizes in vw, converted at a 375px wide screen (1vw = 3.75px). */
+@media screen and (max-width: 768px){
+  .Portfolio{
+    padding: 0;
+    align-content: space-evenly;
+    letter-spacing: .8vw;
+  }
+
+  .portfolioItem{
+    width: 80vw;
+    height: 13.33vw;
+    border-radius: 8.53vw;
+    box-shadow:
+      0 1.6vw 1.6vw #00000033,
+      0 0 5.33vw #0000001a;
+    transition: height .7s ease;
+  }
+  .portfolioItem.open{
+    height: 96vw;
+  }
+  .portfolioItem.open .glassEffect{
+    backdrop-filter: blur(2.67vw);
+  }
+
+  /* The title row is always the closed card's height, pinned to the top.
+     Closed, that's the whole card, so it sits in the middle; open, the card
+     grows below it. Either way the title never moves, so opening and
+     closing are the same smooth grow and shrink. */
+  .portfolioItemInitial{
+    inset: 0 0 auto 0;
+    height: 13.33vw;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 5.33vw;
+    cursor: pointer;
+  }
+  .portfolioItemTitle{
+    writing-mode: horizontal-tb;
+    padding: 0;
+    font-size: 2.99vw;
+  }
+  .portfolioItemTag{
+    padding: 0;
+    font-size: 2.13vw;
+    color: black;
+    text-shadow: none;
+  }
+  .showreel .portfolioItemTitle{
+    color: black;
+    text-shadow: none;
+  }
+
+  .portfolioItemHover{
+    justify-content: center;
+    gap: 2.67vw;
+    padding-top: 2.67vw;
+    scale: 0;
+  }
+  .portfolioItem.open .portfolioItemHover{
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+    transition: opacity 1.5s ease, scale .7s ease;
+  }
+  /* The title stays in the top row instead. */
+  .portfolioItemHover h4{
+    display: none;
+  }
+  .hoverPic{
+    width: 66.67vw;
+    border-radius: 8.53vw;
+  }
+  .portfolioItemHover p{
+    width: 66.67vw;
+    padding: 0;
+    font-size: 2.77vw;
+    letter-spacing: .27vw;
+  }
+
+  .showreelX{
+    font-size: 8.53vw;
+    transform: translate(2.67vw, -2.67vw);
+  }
+  .showreelPopup video{
+    width: 90vw;
+  }
+}

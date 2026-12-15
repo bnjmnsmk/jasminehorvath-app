@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "media:seed-local": "node scripts/seed-local-media.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
