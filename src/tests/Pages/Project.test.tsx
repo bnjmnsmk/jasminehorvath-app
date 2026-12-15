@@ -150,6 +150,27 @@ describe("Project page", () => {
         expect(counter()).toBe("1 / 3");
     });
 
+    it("shows a video's small still as its thumbnail, and its poster while it loads", async () => {
+        await renderProject(titleQuery("Bábél"));
+        const thumb = screen.getByRole("button", { name: "Show video 2 of 3" });
+
+        expect(thumb.querySelector("video")).toBeNull();
+        expect(thumb.querySelector("img")).toHaveAttribute("src", "/media/archive/babel/babel_2_thumb.webp");
+        expect(thumb.querySelector("img")).toHaveAttribute("loading", "lazy");
+        expect(document.querySelectorAll(".projectSlide")[1].querySelector("video"))
+            .toHaveAttribute("poster", "/media/archive/babel/babel_2_poster.webp");
+    });
+
+    it("falls back to the video itself when its still is missing", async () => {
+        await renderProject(titleQuery("Bábél"));
+        const thumb = screen.getByRole("button", { name: "Show video 2 of 3" });
+
+        fireEvent.error(thumb.querySelector("img")!);
+
+        expect(thumb.querySelector("img")).toBeNull();
+        expect(thumb.querySelector("video")).toHaveAttribute("src", "/media/archive/babel/babel_2.mp4");
+    });
+
     it("loads only the shown video, and only the shown file and its neighbours right away", async () => {
         await renderProject(titleQuery("Bábél"));
         const slides = [...document.querySelectorAll(".projectSlide")];

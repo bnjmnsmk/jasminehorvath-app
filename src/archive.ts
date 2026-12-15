@@ -75,3 +75,11 @@ export const projectFile = (project: Project, file: string) =>
     media(`archive/${project.folderName}/${file}`);
 
 export const isVideo = (file: string) => /\.(mp4|mov|webm)$/i.test(file);
+
+/**
+ * A still of a video, made by scripts/optimize-media.mjs next to it in R2:
+ * "thumb" is 320px wide (thumbnail strip), "poster" fits 1280x1280 (shown while
+ * the video loads). foo_1.mp4 -> foo_1_thumb.webp / foo_1_poster.webp.
+ */
+export const videoStill = (src: string, size: "thumb" | "poster") =>
+    src.replace(/\.(mp4|mov|webm)$/i, `_${size}.webp`);

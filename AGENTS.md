@@ -10,6 +10,9 @@ assets. Match the old site's look closely unless told otherwise.
 | --- | --- |
 | `../jasminehorvath-cloudflare` | The **old site** (vanilla JS + `src/worker.js`). Reference for layout, sizes and behaviour. Run it with `npx wrangler dev --port 8799` to compare side by side. |
 | `../jasminehorvath` | **Raw media**: `archive/<project>/<files>`, `backgroundMedia/<files>`. The source for uploads to R2. |
+| `../jasminehorvath-web` | **Web versions** made by `npm run media:optimize`: video stills and compressed videos. Uploads prefer these. |
+
+`src/archive` is a git-ignored local copy of the raw archive (plus the video stills); nothing in the app imports it.
 
 The live site's `/archive` returns 403 to automated browsers, so compare against the old site running locally.
 
@@ -21,8 +24,14 @@ npm test             # Vitest (jsdom); CI runs this, and a failing test blocks t
 npx tsc -b           # type-check
 npm run lint         # ESLint
 npm run build        # tsc -b && vite build
-npm run media:seed-local -- --only archive/<folder>   # copy media into the LOCAL R2 bucket
+npm run media:optimize                                 # video stills + lighter videos -> ../jasminehorvath-web
+npm run media:seed-local -- --only archive/<folder>   # copy media into the LOCAL R2 bucket (prefers the web versions)
 ```
+
+`media:optimize` needs ffmpeg (`winget install Gyan.FFmpeg`; set `FFMPEG_DIR` if it isn't on PATH). For each
+video it writes `<name>_thumb.webp` (320px, thumbnail strip) and `<name>_poster.webp` (large view), and a
+compressed copy only if it is ≥20% smaller and scores VMAF ≥95. Originals are never changed; results are in
+`../jasminehorvath-web/report.json`.
 
 Run tests, `tsc -b` and lint before calling something done.
 
@@ -87,6 +96,8 @@ So never commit to `master` directly. Use a branch per change; the owner merges 
 
 ## Known follow-ups
 
-- Media in R2 are the originals (often 5000+ px, several MB). Plan: create smaller versions
-  (~320 px thumbnails, ~1920 px web) and video poster stills at upload time. There is a GitHub issue
-  for the video posters.
+- Pictures in R2 are still the originals (often 5000+ px, several MB). Plan: smaller versions
+  (~320 px thumbnails, ~1920 px web), made the same way as the video stills.
+- Videos over 300 MiB can't be uploaded with wrangler. If a video is too big, retry it with a higher
+  bitrate ceiling (bittersweet_1.mp4: `--only archive/bittersweet --force --cap 10`, 420 -> 173 MB), or
+  upload it through the dashboard or rclone.

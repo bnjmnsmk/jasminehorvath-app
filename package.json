@@ -12,7 +12,8 @@
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "media:seed-local": "node scripts/seed-local-media.mjs"
+    "media:seed-local": "node scripts/seed-local-media.mjs",
+    "media:optimize": "node scripts/optimize-media.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
