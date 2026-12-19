@@ -75,8 +75,8 @@ function MobileNav({ current, goToSection }: { current: string | null; goToSecti
 }
 
 // How long the sidebar has to be on screen, without being hovered, before
-// the falling star points it out.
-const STAR_DELAY_MS = 5000;
+// it bounces out to point itself out.
+const HINT_DELAY_MS = 5000;
 
 
 // Where a section sits on the page, so its title can sit alongside it.
@@ -89,22 +89,39 @@ type SectionSpan = { name: string; top: number; height: number };
  * own title in the sidebar, laid alongside that section. The sidebar hides
  * itself while no such section is on screen (the landing page).
  *
- * `star`: play the falling-star intro that points the sidebar out. Only the
- * home page asks for it; on other pages the visitor already knows it.
+ * `hint`: bounce the sidebar out a little (twice) to show it's there. Only
+ * the home page asks for it; on other pages the visitor already knows it.
  */
-function Sidebar({ star = false }: { star?: boolean }){
+function Sidebar({ hint = false }: { hint?: boolean }){
     const [current, setCurrent] = useState<string | null>(null);
     const [spans, setSpans] = useState<SectionSpan[]>([]);
-    const [starFalling, setStarFalling] = useState(false);
-    // The falling-star intro plays at most once per page load. Nothing is
-    // stored, so every refresh can play it again.
-    const starStarted = useRef(false);
-    // The star is there to show that the sidebar can be hovered. If it has
-    // been hovered before the star starts, it never starts; if it's hovered
-    // during the star, the run in progress finishes but no further run starts.
+    const [bouncing, setBouncing] = useState(false);
+    // The bounce plays at most once per page load. Nothing is stored, so
+    // every refresh can play it again.
+    const hintStarted = useRef(false);
+    // The bounce is there to show that the sidebar can be hovered. If it has
+    // been hovered before the bounce starts, it never starts; hovering during
+    // the bounce stops it at once, so the hover can open the sidebar.
     const sidebarHovered = useRef(false);
     const sidebarVisible = current !== null;
     const navigate = useNavigate();
+    const aside = useRef<HTMLElement>(null);
+
+    // Hovering during the bounce: the browser won't transition from where
+    // an animation left off, it jumps to the hover width at once. So hold the
+    // sidebar at its current width, drop the bounce, and then let go: the
+    // hover's own width transition grows it from there, as it normally would.
+    const onMouseEnter = () => {
+        sidebarHovered.current = true;
+        const el = aside.current;
+        if (bouncing && el){
+            el.style.width = getComputedStyle(el).width;
+            el.classList.remove("bouncing");
+            void el.offsetWidth; // apply the held width before letting go
+            el.style.width = "";
+        }
+        setBouncing(false);
+    };
 
     // Scrolls to the section on this page, or, when this page doesn't have
     // it (the archive has no Portfolio), opens the home page at it. A section
@@ -158,26 +175,29 @@ function Sidebar({ star = false }: { star?: boolean }){
         };
     }, []);
 
-    // Once the sidebar has been on screen for STAR_DELAY_MS without being
-    // hovered, let the star fall. Hiding it again (scrolling back to the
+    // Once the sidebar has been on screen for HINT_DELAY_MS without being
+    // hovered, bounce it out. Hiding it again (scrolling back to the
     // landing page) restarts the wait.
     useEffect(() => {
-        if (!star || !sidebarVisible || starStarted.current || sidebarHovered.current) return;
+        if (!hint || !sidebarVisible || hintStarted.current || sidebarHovered.current) return;
 
         const timer = setTimeout(() => {
             if (sidebarHovered.current) return;
-            starStarted.current = true;
-            setStarFalling(true);
-        }, STAR_DELAY_MS);
+            hintStarted.current = true;
+            setBouncing(true);
+        }, HINT_DELAY_MS);
         return () => clearTimeout(timer);
-    }, [star, sidebarVisible]);
+    }, [hint, sidebarVisible]);
 
     return(
         <>
         <MobileNav current={current} goToSection={goToSection}/>
         <aside
-            className={`sidebar${current ? " visible" : ""}`}
-            onMouseEnter={() => { sidebarHovered.current = true; }}
+            className={`sidebar${current ? " visible" : ""}${bouncing ? " bouncing" : ""}`}
+            ref={aside}
+            onMouseEnter={onMouseEnter}
+            // Only the sidebar's own bounce, not an animation inside it.
+            onAnimationEnd={(e) => { if (e.target === e.currentTarget) setBouncing(false); }}
         >
             <LiquidGlass className="sidebarInner">
                 <nav className="sidebarLinks">
@@ -199,19 +219,6 @@ function Sidebar({ star = false }: { star?: boolean }){
                     </div>
                 </div>
             )}
-            {/* Outside the glass box, which clips its contents, so the star
-                can run along the outer side of the sidebar's border. */}
-            {starFalling &&
-                <div className="sidebarStarTrack" aria-hidden="true">
-                    <span
-                        className="sidebarStar"
-                        // A run ends after its fall and the pause that follows,
-                        // with the star already off screen: a clean place to stop.
-                        onAnimationIteration={() => { if (sidebarHovered.current) setStarFalling(false); }}
-                        onAnimationEnd={() => setStarFalling(false)}
-                    />
-                </div>
-            }
         </aside>
         </>
     );

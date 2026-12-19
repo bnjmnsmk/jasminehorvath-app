@@ -9,10 +9,10 @@ import Sidebar from "../../Components/Sidebar";
 const inSidebar = () => within(screen.getByRole("complementary"));
 
 // A page like Home: a landing section without data-section, then two that opt in.
-function renderPage({ star = true } = {}){
+function renderPage({ hint = true } = {}){
     render(
         <MemoryRouter>
-            <Sidebar star={star}/>
+            <Sidebar hint={hint}/>
             <section data-testid="landing"/>
             <section data-testid="main" data-section="Main"/>
             <section data-testid="contact" data-section="Contact"/>
@@ -95,11 +95,11 @@ describe("Sidebar", () => {
         expect(inSidebar().getByRole("link", { name: "PRISMmodel" })).toHaveAttribute("href", "/prismModel");
     });
 
-    describe("falling-star intro", () => {
-        const star = () => screen.getByRole("complementary").querySelector(".sidebarStar");
+    describe("bounce-out hint", () => {
+        const bouncing = () => screen.getByRole("complementary").classList.contains("bouncing");
         const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
-        // Show the sidebar and wait out the 5s delay, so the star is falling.
-        const startStar = (main: HTMLElement) => {
+        // Show the sidebar and wait out the 5s delay, so it is bouncing.
+        const startBounce = (main: HTMLElement) => {
             setIntersecting(main, true);
             wait(5000);
         };
@@ -108,24 +108,24 @@ describe("Sidebar", () => {
         afterEach(() => { vi.useRealTimers(); });
 
         it("never plays on a page that doesn't ask for it (anywhere but home)", () => {
-            const { main } = renderPage({ star: false });
+            const { main } = renderPage({ hint: false });
 
-            startStar(main);
+            startBounce(main);
             wait(60000);
 
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
         });
 
         it("starts once the sidebar has been visible for 5 seconds", () => {
             const { main } = renderPage();
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
 
             setIntersecting(main, true);
             wait(4999);
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
 
             wait(1);
-            expect(star()).not.toBeNull();
+            expect(bouncing()).toBe(true);
         });
 
         it("never starts if the sidebar is hovered within those 5 seconds", () => {
@@ -136,7 +136,7 @@ describe("Sidebar", () => {
             fireEvent.mouseEnter(sidebar);
             wait(10000);
 
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
         });
 
         it("restarts the wait if the sidebar is hidden again before then", () => {
@@ -145,13 +145,13 @@ describe("Sidebar", () => {
             wait(4000);
             setIntersecting(main, false); // back on the landing page
             wait(2000);
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
 
             setIntersecting(main, true);
             wait(4999);
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
             wait(1);
-            expect(star()).not.toBeNull();
+            expect(bouncing()).toBe(true);
         });
 
         it("keeps counting when moving between sections", () => {
@@ -163,63 +163,59 @@ describe("Sidebar", () => {
             setIntersecting(main, false);
             wait(2000);
 
-            expect(star()).not.toBeNull();
+            expect(bouncing()).toBe(true);
         });
 
-        it("is removed once it has finished", () => {
-            const { main } = renderPage();
-            startStar(main);
-
-            fireEvent.animationEnd(star()!);
-
-            expect(star()).toBeNull();
-        });
-
-        it("runs again after the first fall while the sidebar hasn't been hovered", () => {
-            const { main } = renderPage();
-            startStar(main);
-
-            fireEvent.animationIteration(star()!);
-
-            expect(star()).not.toBeNull();
-        });
-
-        it("finishes the current fall but doesn't run again once the sidebar was hovered", () => {
+        it("stops once it has finished", () => {
             const { sidebar, main } = renderPage();
-            startStar(main);
+            startBounce(main);
+
+            fireEvent.animationEnd(sidebar);
+
+            expect(bouncing()).toBe(false);
+        });
+
+        it("isn't stopped by an animation inside the sidebar ending", () => {
+            const { sidebar, main } = renderPage();
+            startBounce(main);
+
+            fireEvent.animationEnd(sidebar.querySelector(".sidebarLinks")!);
+
+            expect(bouncing()).toBe(true);
+        });
+
+        it("stops at once when the sidebar is hovered, so it can open", () => {
+            const { sidebar, main } = renderPage();
+            startBounce(main);
 
             fireEvent.mouseEnter(sidebar);
-            // The fall in progress isn't cut short...
-            expect(star()).not.toBeNull();
 
-            // ...but when it's done, there's no second one.
-            fireEvent.animationIteration(star()!);
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
         });
 
         it("does not restart when scrolling back and forth", () => {
-            const { main } = renderPage();
-            startStar(main);
-            fireEvent.animationEnd(star()!);
+            const { sidebar, main } = renderPage();
+            startBounce(main);
+            fireEvent.animationEnd(sidebar);
 
             setIntersecting(main, false);
             setIntersecting(main, true);
             wait(10000);
 
-            expect(star()).toBeNull();
+            expect(bouncing()).toBe(false);
         });
 
         it("plays again after a refresh", () => {
             const first = renderPage();
-            startStar(first.main);
-            fireEvent.animationEnd(star()!);
+            startBounce(first.main);
+            fireEvent.animationEnd(first.sidebar);
             cleanup();
 
             // A fresh page load mounts a new sidebar.
             const second = renderPage();
-            startStar(second.main);
+            startBounce(second.main);
 
-            expect(star()).not.toBeNull();
+            expect(bouncing()).toBe(true);
         });
     });
 

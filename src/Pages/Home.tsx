@@ -20,7 +20,7 @@ function Home(){
 
     return (
     <div className="homePage">
-      <Sidebar star></Sidebar>
+      <Sidebar hint></Sidebar>
       <LandingPage></LandingPage>
       <Main></Main>
       <Portfolio></Portfolio>
