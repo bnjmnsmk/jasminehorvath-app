@@ -62,7 +62,7 @@ So never commit to `master` directly. Use a branch per change; the owner merges 
   bundled by Vite.
 - **Sidebar** (`src/Components/Sidebar.tsx`): titles come from `data-section="Name"` on page sections.
   `data-section-title-only` gives a title without making it a link target (the project page uses it).
-  The falling star animation is only on Home (`<Sidebar star>`).
+  The bounce-out hint (the sidebar springs out to show it's there) is only on Home (`<Sidebar hint>`).
 - **Shared close button**: `.closeButton` in `src/Components/CloseButton.css`. Reuse it for every X.
 - **Project page gallery**: `src/Components/ProjectGallery.tsx` (sliding track, arrows, keys, swipe,
   counter, enlarged view, lazy loading).
