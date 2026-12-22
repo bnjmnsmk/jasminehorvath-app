@@ -65,20 +65,24 @@ describe("Portfolio", () => {
         expect(card("Top Boy")).not.toHaveClass("open");
     });
 
-    it("closes the open card on a tap anywhere outside it", () => {
+    it("closes the open card on a tap anywhere outside the cards", () => {
         const { section, card } = renderPortfolio();
         fireEvent.click(within(card("Indigo")).getByText("Indigo", { selector: ".portfolioItemTitle" }));
 
-        fireEvent.pointerDown(section);
+        fireEvent.click(section);
 
         expect(card("Indigo")).not.toHaveClass("open");
     });
 
-    it("stays open on a tap inside it", () => {
-        const { card } = renderPortfolio();
+    it("stays open while the page is scrolled with a finger", () => {
+        const { section, card } = renderPortfolio();
         fireEvent.click(within(card("Indigo")).getByText("Indigo", { selector: ".portfolioItemTitle" }));
 
-        fireEvent.pointerDown(screen.getByText(/Concert visual design/));
+        // A drag to scroll: the finger goes down and the browser takes it
+        // over to scroll, so no click follows.
+        fireEvent.pointerDown(section);
+        fireEvent.pointerCancel(section);
+        fireEvent.scroll(window);
 
         expect(card("Indigo")).toHaveClass("open");
     });

@@ -79,15 +79,20 @@ function Portfolio(){
 
     const toggle = (title: string) => setOpen((current) => current === title ? null : title);
 
-    // While a card is open, a tap anywhere outside it closes it again. A tap
-    // on another card closes this one, and its own click then opens that one.
+    // While a card is open, a tap anywhere outside the cards closes it again.
+    // Only a finished tap counts: this listens for click, which the browser
+    // doesn't send when the finger drags to scroll instead, so scrolling
+    // never closes a card. (Listening for the finger going down, as before,
+    // also closed it at the start of every scroll.) Taps on a card are left
+    // to the card itself: on the open one it toggles closed, on another
+    // card it opens that one instead.
     useEffect(() => {
         if (open === null) return;
-        const onPointerDown = (e: PointerEvent) => {
-            if (!(e.target as Element).closest?.(".portfolioItem.open")) setOpen(null);
+        const onClick = (e: MouseEvent) => {
+            if (!(e.target as Element).closest?.(".portfolioItem")) setOpen(null);
         };
-        document.addEventListener("pointerdown", onPointerDown);
-        return () => document.removeEventListener("pointerdown", onPointerDown);
+        document.addEventListener("click", onClick);
+        return () => document.removeEventListener("click", onClick);
     }, [open]);
 
     return(
